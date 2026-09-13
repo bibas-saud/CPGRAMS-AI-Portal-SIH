@@ -1,0 +1,8 @@
+{
+  "greeting": {"en": "Hello, what is your complaint?", "hi": "नमस्ते, आपकी शिकायत क्या है?"},
+  "confirmed": {"en": "Your complaint has been filed. ID: {id}, Department: {dept}, Expected resolution: {sla} days.",
+                "hi": "आपकी शिकायत दर्ज कर ली गई है। आईडी: {id}, विभाग: {dept}, अपेक्षित समाधान: {sla} दिन।"},
+  "network_error": {"en": "Sorry, I'm having trouble right now — please try again in a moment.",
+                    "hi": "क्षमा करें, अभी कुछ तकनीकी समस्या है — कृपया थोड़ी देर में पुनः प्रयास करें।"},
+  "pick_category": {"en": "Please pick the closest category:", "hi": "कृपया सबसे नज़दीकी श्रेणी चुनें:"}
+}

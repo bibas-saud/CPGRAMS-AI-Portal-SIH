@@ -1,0 +1,119 @@
+[
+  {
+    "id": "pension",
+    "name_en": "Pension & Retirement Benefits",
+    "name_hi": "पेंशन और सेवानिवृत्ति लाभ",
+    "subcategories": [
+      {"id": "pension_not_credited", "en": "Pension not credited", "hi": "पेंशन जमा नहीं हुई"},
+      {"id": "ppo_issues", "en": "PPO issues", "hi": "पीपीओ संबंधी समस्या"},
+      {"id": "family_pension", "en": "Family pension", "hi": "पारिवारिक पेंशन"},
+      {"id": "commutation", "en": "Commutation of pension", "hi": "पेंशन का कम्यूटेशन (एकमुश्त भुगतान)"},
+      {"id": "gratuity_delay", "en": "Gratuity delay", "hi": "ग्रेच्युटी में देरी"}
+    ]
+  },
+  {
+    "id": "banking",
+    "name_en": "Banking & Financial Services",
+    "name_hi": "बैंकिंग और वित्तीय सेवाएं",
+    "subcategories": [
+      {"id": "card_fraud", "en": "ATM/Card fraud", "hi": "एटीएम/कार्ड धोखाधड़ी"},
+      {"id": "loan_delay", "en": "Loan disbursement delay", "hi": "ऋण वितरण में देरी"},
+      {"id": "account_freeze", "en": "Account freeze", "hi": "खाता फ्रीज"},
+      {"id": "kyc_issues", "en": "KYC issues", "hi": "केवाईसी समस्या"},
+      {"id": "wrong_charges", "en": "Wrong deduction of charges", "hi": "गलत शुल्क कटौती"}
+    ]
+  },
+  {
+    "id": "income_tax",
+    "name_en": "Income Tax",
+    "name_hi": "आयकर",
+    "subcategories": [
+      {"id": "refund_delay", "en": "Refund delay", "hi": "रिफंड में देरी"},
+      {"id": "pan_correction", "en": "PAN correction", "hi": "पैन में सुधार"},
+      {"id": "tds_mismatch", "en": "TDS mismatch", "hi": "टीडीएस बेमेल"},
+      {"id": "notice_dispute", "en": "Notice/demand dispute", "hi": "नोटिस या मांग संबंधी विवाद"}
+    ]
+  },
+  {
+    "id": "railways",
+    "name_en": "Railways",
+    "name_hi": "रेलवे",
+    "subcategories": [
+      {"id": "ticket_refund", "en": "Ticket refund", "hi": "टिकट रिफंड"},
+      {"id": "train_delay", "en": "Train delay/cancellation", "hi": "ट्रेन में देरी या रद्द होना"},
+      {"id": "cleanliness", "en": "Cleanliness/hygiene", "hi": "सफाई और स्वच्छता"},
+      {"id": "staff_misbehavior", "en": "Staff misbehavior", "hi": "कर्मचारियों का दुर्व्यवहार"},
+      {"id": "luggage_theft", "en": "Luggage theft", "hi": "सामान चोरी"}
+    ]
+  },
+  {
+    "id": "police",
+    "name_en": "Police & Law and Order",
+    "name_hi": "पुलिस और कानून-व्यवस्था",
+    "subcategories": [
+      {"id": "fir_not_registered", "en": "FIR not registered", "hi": "एफआईआर दर्ज नहीं होना"},
+      {"id": "harassment", "en": "Harassment complaint", "hi": "उत्पीड़न की शिकायत"},
+      {"id": "missing_person", "en": "Missing person", "hi": "गुमशुदा व्यक्ति"},
+      {"id": "cybercrime", "en": "Cybercrime", "hi": "साइबर अपराध"},
+      {"id": "traffic_dispute", "en": "Traffic violation dispute", "hi": "यातायात उल्लंघन विवाद"}
+    ]
+  },
+  {
+    "id": "municipal",
+    "name_en": "Municipal Services",
+    "name_hi": "नगरपालिका सेवाएं",
+    "subcategories": [
+      {"id": "garbage", "en": "Garbage/sanitation", "hi": "कूड़ा और स्वच्छता"},
+      {"id": "potholes", "en": "Road/pothole damage", "hi": "सड़क और गड्ढों की क्षति"},
+      {"id": "streetlight", "en": "Streetlight not working", "hi": "स्ट्रीट लाइट खराब या बंद"},
+      {"id": "illegal_construction", "en": "Illegal construction", "hi": "अवैध निर्माण"},
+      {"id": "stray_animals", "en": "Stray animal menace", "hi": "आवारा पशुओं की परेशानी"}
+    ]
+  },
+  {
+    "id": "electricity",
+    "name_en": "Electricity Supply",
+    "name_hi": "बिजली आपूर्ति",
+    "subcategories": [
+      {"id": "power_outage", "en": "Power outage", "hi": "बिजली गुल होना"},
+      {"id": "meter_dispute", "en": "Meter reading dispute", "hi": "मीटर रीडिंग विवाद"},
+      {"id": "new_connection", "en": "New connection delay", "hi": "नए कनेक्शन में देरी"},
+      {"id": "billing_error", "en": "Billing error", "hi": "बिल में त्रुटि"},
+      {"id": "transformer_fault", "en": "Transformer fault", "hi": "ट्रांसफॉर्मर खराबी"}
+    ]
+  },
+  {
+    "id": "pds",
+    "name_en": "Public Distribution System (Ration)",
+    "name_hi": "सार्वजनिक वितरण प्रणाली (राशन)",
+    "subcategories": [
+      {"id": "ration_card", "en": "Ration card issue", "hi": "राशन कार्ड संबंधी समस्या"},
+      {"id": "goods_unavailable", "en": "Non-availability of goods", "hi": "सामान उपलब्ध नहीं"},
+      {"id": "dealer_overcharging", "en": "Dealer overcharging", "hi": "डीलर द्वारा अधिक वसूली"},
+      {"id": "aadhaar_link", "en": "Card not linked (Aadhaar)", "hi": "कार्ड आधार से लिंक नहीं"}
+    ]
+  },
+  {
+    "id": "labour",
+    "name_en": "Employment & Labour",
+    "name_hi": "रोजगार और श्रम",
+    "subcategories": [
+      {"id": "epf_delay", "en": "EPF withdrawal delay", "hi": "ईपीएफ निकासी में देरी"},
+      {"id": "wages_unpaid", "en": "Wages not paid", "hi": "वेतन या मजदूरी नहीं मिली"},
+      {"id": "workplace_safety", "en": "Workplace safety", "hi": "कार्यस्थल की सुरक्षा"},
+      {"id": "unemployment_benefit", "en": "Unemployment benefit", "hi": "बेरोजगारी भत्ता"},
+      {"id": "esi_issues", "en": "ESI issues", "hi": "ईएसआई संबंधी समस्या"}
+    ]
+  },
+  {
+    "id": "passport",
+    "name_en": "Passport & Visa Services",
+    "name_hi": "पासपोर्ट और वीज़ा सेवाएं",
+    "subcategories": [
+      {"id": "application_delay", "en": "Application delay", "hi": "आवेदन में देरी"},
+      {"id": "police_verification", "en": "Police verification stuck", "hi": "पुलिस सत्यापन अटका हुआ"},
+      {"id": "appointment_issues", "en": "Appointment unavailability", "hi": "अपॉइंटमेंट नहीं मिलना"},
+      {"id": "document_rejection", "en": "Document rejection", "hi": "दस्तावेज़ अस्वीकृत"}
+    ]
+  }
+]

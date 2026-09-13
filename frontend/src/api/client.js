@@ -1,0 +1,54 @@
+import axios from "axios";
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
+
+const client = axios.create({ baseURL: API_BASE, timeout: 90000 });
+
+export async function createSession(language) {
+  const { data } = await client.post("/chat/session", { language });
+  return data; // {session_id, stage}
+}
+
+export async function sendMessage(sessionId, text) {
+  const { data } = await client.post("/chat/message", { session_id: sessionId, text });
+  return data; // {reply, stage, category_chips?}
+}
+
+export async function lockCategory(sessionId, categoryId) {
+  const { data } = await client.post("/chat/category", { session_id: sessionId, text: categoryId });
+  return data;
+}
+
+export async function sendAudio(sessionId, blob, mime = "audio/webm") {
+  const form = new FormData();
+  form.append("file", new Blob([blob], { type: mime }), "speech.webm");
+  form.append("session_id", sessionId);
+  const { data } = await client.post("/chat/audio", form);
+  return data; // {reply, stage, user_text}
+}
+
+export async function getComplaintStatus(id) {
+  const { data } = await client.get(`/complaints/${id}`);
+  return data;
+}
+
+export async function officerList(department = null) {
+  const params = department ? { department } : {};
+  const { data } = await client.get("/officer/complaints", { params });
+  return data;
+}
+
+export async function officerDetail(id) {
+  const { data } = await client.get(`/officer/complaints/${id}`);
+  return data;
+}
+
+export async function officerLinked(id) {
+  const { data } = await client.get(`/officer/complaints/${id}/linked`);
+  return data;
+}
+
+export async function updateStatus(id, status) {
+  const { data } = await client.patch(`/officer/complaints/${id}/status`, { status });
+  return data;
+}

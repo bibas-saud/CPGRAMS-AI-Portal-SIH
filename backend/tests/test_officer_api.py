@@ -1,0 +1,129 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.agent import sessions
+from app.db import engine
+from app.main import app
+from app.models import Complaint
+from app.services import complaint_service
+from app.services.priority_engine import compute_live_priority
+
+client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def cleanup(clean_complaints_table):
+    """Empty deterministic table for every test; seeded demo data restored after."""
+    yield
+
+
+def _file(category, language="en", summary="Generic summary text", pincode=None, age_days=0):
+    s = sessions.create_session(language)
+    s.stage = "CONFIRMING"
+    s.category = category
+    s.transcript = [{"role": "user", "content": "sample complaint text"}]
+    s.collected_fields = {"location": "MG Road"} if pincode else {}
+
+    def _summarize(session):
+        return summary, pincode
+
+    from datetime import datetime, timedelta, timezone
+
+    result = complaint_service.file_complaint(s, summarize_fn=_summarize)
+    if age_days:
+        with Session(engine) as db:
+            row = db.get(Complaint, result.complaint_id)
+            row.created_at = datetime.now(timezone.utc) - timedelta(days=age_days)
+            row.updated_at = row.created_at
+            db.commit()
+    return result
+
+
+def test_list_sorted_by_live_priority_desc():
+    a = _file("electricity", summary="Power outage, MG Road Sector 4", pincode="mg road sector 4", age_days=30)
+    b = _file("electricity", summary="Power outage, MG Road Sector 4", pincode="mg road sector 4", age_days=0)
+    c = _file("police", summary="Harassment report", pincode=None, age_days=1)
+
+    resp = client.get("/officer/complaints")
+    assert resp.status_code == 200
+    items = resp.json()
+    ids = [i["complaint_id"] for i in items]
+
+    # electricity complaint filed first is 30 days old with a linked duplicate -> highest live score
+    assert ids.index(a.complaint_id) < ids.index(c.complaint_id) < ids.index(b.complaint_id)
+    priorities = [i["live_priority"] for i in items]
+    assert priorities == sorted(priorities, reverse=True)
+
+    row_a = next(i for i in items if i["complaint_id"] == a.complaint_id)
+    # base 6.0 + capped time decay 15.0 + duplicate boost 4.0
+    assert row_a["live_priority"] == pytest.approx(25.0)
+    assert row_a["days_waiting"] == 30
+    assert row_a["linked_count"] == 1
+    assert row_a["possibly_related"] is False
+
+
+def test_department_filter():
+    e = _file("electricity", summary="Power outage, MG Road", pincode="mg road sector 4", age_days=1)
+    b = _file("banking", summary="Fraud on card", pincode="kothrud", age_days=1)
+
+    resp = client.get("/officer/complaints", params={"department": "State Electricity Distribution Board"})
+    items = resp.json()
+    ids = [i["complaint_id"] for i in items]
+    assert e.complaint_id in ids
+    assert b.complaint_id not in ids
+
+
+def test_detail_returns_transcript_fields_and_links():
+    a = _file("electricity", summary="Power outage, MG Road Sector 4", pincode="mg road sector 4", age_days=2)
+    b = _file("electricity", language="hi", summary="Power outage, MG Road Sector 4", pincode="mg road sector 4", age_days=0)
+
+    resp = client.get(f"/officer/complaints/{a.complaint_id}")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["transcript"][0]["content"] == "sample complaint text"
+    assert data["collected_fields"]["location"] == "MG Road"
+    assert data["english_summary"] == "Power outage, MG Road Sector 4"
+    assert data["linked_complaint_ids"] == [b.complaint_id]
+    assert data["primary_complaint_id"] is None
+    assert data["live_priority"] > data["base_priority"]
+
+    resp_b = client.get(f"/officer/complaints/{b.complaint_id}")
+    data_b = resp_b.json()
+    assert data_b["primary_complaint_id"] == a.complaint_id
+    assert data_b["possibly_related"] is True
+
+    resp_links = client.get(f"/officer/complaints/{a.complaint_id}/linked")
+    links = resp_links.json()
+    assert [l["complaint_id"] for l in links] == [b.complaint_id]
+    assert links[0]["language"] == "hi"
+
+
+def test_status_patch_forward_only():
+    row = _file("municipal", summary="Garbage pile, ward 3", pincode=None, age_days=1)
+
+    r1 = client.patch(f"/officer/complaints/{row.complaint_id}/status", json={"status": "in_progress"})
+    assert r1.status_code == 200
+    assert r1.json()["status"] == "in_progress"
+
+    r2 = client.patch(f"/officer/complaints/{row.complaint_id}/status", json={"status": "resolved"})
+    assert r2.status_code == 200
+
+    r3 = client.patch(f"/officer/complaints/{row.complaint_id}/status", json={"status": "filed"})
+    assert r3.status_code == 409
+
+
+def test_status_patch_rejects_invalid_enum():
+    row = _file("municipal", summary="Garbage pile, ward 4", pincode=None, age_days=1)
+    resp = client.patch(f"/officer/complaints/{row.complaint_id}/status", json={"status": "archived"})
+    assert resp.status_code == 422
+
+
+def test_status_patch_unknown_id_404():
+    resp = client.patch("/officer/complaints/CRG-2026-00000/status", json={"status": "resolved"})
+    assert resp.status_code == 404
+
+
+def test_detail_unknown_id_404():
+    assert client.get("/officer/complaints/CRG-2026-00000").status_code == 404

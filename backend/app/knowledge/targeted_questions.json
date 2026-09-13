@@ -1,0 +1,79 @@
+{
+  "electricity": {
+    "fields": [
+      {"key": "location", "question_en": "What is the exact address or area where this is happening?", "question_hi": "यह समस्या किस पते या क्षेत्र में हो रही है?", "required": true},
+      {"key": "consumer_id", "question_en": "Do you have your electricity consumer/account number?", "question_hi": "क्या आपके पास बिजली उपभोक्ता/खाता संख्या है?", "required": false},
+      {"key": "duration", "question_en": "How long has this been going on?", "question_hi": "यह समस्या कब से चल रही है?", "required": true},
+      {"key": "prior_complaint", "question_en": "Have you already complained to the local office? Any reference number?", "question_hi": "क्या आपने स्थानीय कार्यालय में पहले ही शिकायत की है? कोई संदर्भ संख्या?", "required": false}
+    ]
+  },
+  "pension": {
+    "fields": [
+      {"key": "ppo_number", "question_en": "What is your PPO (Pension Payment Order) number, if you have it?", "question_hi": "यदि आपके पास हो, तो आपका पीपीओ नंबर क्या है?", "required": false},
+      {"key": "department", "question_en": "Which department or ministry did you retire from?", "question_hi": "आप किस विभाग या मंत्रालय से सेवानिवृत्त हुए हैं?", "required": true},
+      {"key": "issue_since", "question_en": "Since when has this issue been occurring?", "question_hi": "यह समस्या कब से हो रही है?", "required": true},
+      {"key": "bank_details", "question_en": "Which bank and branch is your pension account with?", "question_hi": "आपका पेंशन खाता किस बैंक और शाखा में है?", "required": false}
+    ]
+  },
+  "banking": {
+    "fields": [
+      {"key": "bank_name", "question_en": "Which bank is your account with?", "question_hi": "आपका खाता किस बैंक में है?", "required": true},
+      {"key": "branch_or_city", "question_en": "Which branch or city?", "question_hi": "कौन सी शाखा या शहर?", "required": false},
+      {"key": "when_occurred", "question_en": "When did this happen (date or month)?", "question_hi": "यह कब हुआ (तारीख या महीना)?", "required": true},
+      {"key": "amount_involved", "question_en": "Roughly how much money is involved?", "question_hi": "लगभग कितनी राशि शामिल है?", "required": false},
+      {"key": "reference_number", "question_en": "Any transaction ID or previous complaint number?", "question_hi": "कोई लेनदेन आईडी या पिछली शिकायत संख्या?", "required": false}
+    ]
+  },
+  "income_tax": {
+    "fields": [
+      {"key": "pan_number", "question_en": "What is your PAN number, if you have it handy?", "question_hi": "यदि आपके पास हो, तो आपका पैन नंबर क्या है?", "required": false},
+      {"key": "assessment_year", "question_en": "Which financial or assessment year does this relate to?", "question_hi": "यह किस वित्त या मूल्यांकन वर्ष से संबंधित है?", "required": false},
+      {"key": "issue_since", "question_en": "Since when are you facing this issue?", "question_hi": "यह समस्या कब से हो रही है?", "required": true},
+      {"key": "notice_reference", "question_en": "If you received a notice, what is its reference number?", "question_hi": "यदि आपको नोटिस मिला है, तो उसका संदर्भ नंबर क्या है?", "required": false}
+    ]
+  },
+  "railways": {
+    "fields": [
+      {"key": "train_and_date", "question_en": "Which train and on what date was your journey?", "question_hi": "आपकी यात्रा कौन सी ट्रेन से और किस तारीख को थी?", "required": true},
+      {"key": "pnr_number", "question_en": "Do you have the PNR number?", "question_hi": "क्या आपके पास पीएनआर नंबर है?", "required": false},
+      {"key": "station", "question_en": "At which station or where in the train did this happen?", "question_hi": "यह किस स्टेशन पर या ट्रेन में कहां हुआ?", "required": true},
+      {"key": "prior_complaint", "question_en": "Have you already complained to railway staff or Rail Madad? Any reference?", "question_hi": "क्या आपने रेलवे कर्मचारियों या रेल मदद को पहले ही बता दिया है? कोई संदर्भ?", "required": false}
+    ]
+  },
+  "police": {
+    "fields": [
+      {"key": "location", "question_en": "Where exactly did this incident happen (area, city)?", "question_hi": "यह घटना ठीक कहां हुई (क्षेत्र, शहर)?", "required": true},
+      {"key": "date_time", "question_en": "When did it happen (date and approximate time)?", "question_hi": "यह कब हुई (तारीख और लगभग समय)?", "required": true},
+      {"key": "fir_attempted", "question_en": "Have you approached the local police station? What happened?", "question_hi": "क्या आप स्थानीय पुलिस थाने गए हैं? क्या हुआ?", "required": false}
+    ]
+  },
+  "municipal": {
+    "fields": [
+      {"key": "location", "question_en": "What is the exact address, area or nearest landmark?", "question_hi": "सटीक पता, क्षेत्र या निकटतम पहचान चिह्न क्या है?", "required": true},
+      {"key": "ward_or_zone", "question_en": "Do you know your ward or zone number?", "question_hi": "क्या आप अपना वार्ड या ज़ोन नंबर जानते हैं?", "required": false},
+      {"key": "issue_since", "question_en": "How long has this been going on?", "question_hi": "यह समस्या कब से चल रही है?", "required": true},
+      {"key": "prior_complaint", "question_en": "Have you complained to the municipal office before? Reference number?", "question_hi": "क्या आपने पहले नगरपालिका कार्यालय में शिकायत की है? संदर्भ संख्या?", "required": false}
+    ]
+  },
+  "pds": {
+    "fields": [
+      {"key": "shop_or_area", "question_en": "Which ration shop or area is this about?", "question_hi": "यह किस राशन दुकान या क्षेत्र के बारे में है?", "required": true},
+      {"key": "ration_card_number", "question_en": "What is your ration card number, if you have it?", "question_hi": "यदि आपके पास हो, तो आपका राशन कार्ड नंबर क्या है?", "required": false},
+      {"key": "issue_since", "question_en": "Since when has this been happening?", "question_hi": "यह समस्या कब से हो रही है?", "required": true}
+    ]
+  },
+  "labour": {
+    "fields": [
+      {"key": "employer", "question_en": "Which company or employer is this about?", "question_hi": "यह किस कंपनी या नियोक्ता के बारे में है?", "required": true},
+      {"key": "workplace_location", "question_en": "Where is the workplace located (city/area)?", "question_hi": "कार्यस्थल कहां स्थित है (शहर/क्षेत्र)?", "required": true},
+      {"key": "issue_since", "question_en": "Since when have you been facing this?", "question_hi": "यह समस्या कब से हो रही है?", "required": true}
+    ]
+  },
+  "passport": {
+    "fields": [
+      {"key": "file_number", "question_en": "Do you have your passport application file number?", "question_hi": "क्या आपके पास पासपोर्ट आवेदन फ़ाइल नंबर है?", "required": false},
+      {"key": "passport_office", "question_en": "Which Passport Seva Kendra or regional office is handling it?", "question_hi": "कौन सा पासपोर्ट सेवा केंद्र या क्षेत्रीय कार्यालय इसे संभाल रहा है?", "required": true},
+      {"key": "applied_on", "question_en": "When did you apply?", "question_hi": "आपने आवेदन कब किया था?", "required": true}
+    ]
+  }
+}

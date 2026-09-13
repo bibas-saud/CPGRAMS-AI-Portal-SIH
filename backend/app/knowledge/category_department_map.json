@@ -1,0 +1,12 @@
+{
+  "pension": {"department": "Department of Pension & Pensioners' Welfare", "sla_days": 21},
+  "banking": {"department": "Department of Financial Services", "sla_days": 21},
+  "income_tax": {"department": "Central Board of Direct Taxes", "sla_days": 30},
+  "railways": {"department": "Ministry of Railways", "sla_days": 15},
+  "police": {"department": "State Police Grievance Cell", "sla_days": 7},
+  "municipal": {"department": "Urban Local Body / Municipal Corporation", "sla_days": 10},
+  "electricity": {"department": "State Electricity Distribution Board", "sla_days": 5},
+  "pds": {"department": "Department of Food & Public Distribution", "sla_days": 10},
+  "labour": {"department": "Ministry of Labour & Employment", "sla_days": 21},
+  "passport": {"department": "Ministry of External Affairs (Passport Seva)", "sla_days": 15}
+}

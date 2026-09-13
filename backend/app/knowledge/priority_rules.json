@@ -1,0 +1,17 @@
+{
+  "base_weight": {
+    "police": 9, "electricity": 6, "pds": 6, "railways": 5,
+    "municipal": 5, "labour": 5, "banking": 5, "pension": 4,
+    "passport": 4, "income_tax": 3
+  },
+  "severity_keywords_en": {
+    "life-threatening": 10, "safety": 8, "fraud": 7, "children": 7,
+    "elderly": 5, "no response": 3, "repeated": 3
+  },
+  "severity_keywords_hi": {
+    "जानलेवा": 10, "सुरक्षा": 8, "धोखाधड़ी": 7, "बच्चे": 7,
+    "बुज़ुर्ग": 5, "कोई जवाब नहीं": 3, "बार-बार": 3
+  },
+  "time_decay": {"points_per_day_waiting": 0.5, "max_time_points": 15},
+  "duplicate_boost": {"points_per_linked_complaint": 4, "max_duplicate_points": 20}
+}
