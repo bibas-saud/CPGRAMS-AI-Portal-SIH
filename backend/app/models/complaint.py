@@ -22,6 +22,7 @@ class Complaint(Base):
     status = Column(Text, nullable=False, server_default=text("'filed'"))
     embedding = Column(Vector(384))
     primary_complaint_id = Column(Text)
+    link_status = Column(Text)  # NULL = pending review | 'confirmed' | 'rejected'
     linked_complaint_ids = Column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
     linked_count = Column(Integer, nullable=False, server_default=text("0"))
     base_priority = Column(Float, nullable=False)

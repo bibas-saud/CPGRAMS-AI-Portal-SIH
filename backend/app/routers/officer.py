@@ -29,6 +29,7 @@ class OfficerListItem(BaseModel):
     ai_summary_en: str
     status: str
     possibly_related: bool
+    link_status: str | None
     created_at: str
 
 
@@ -49,6 +50,7 @@ class OfficerComplaintDetail(BaseModel):
     days_waiting: int
     primary_complaint_id: str | None
     possibly_related: bool
+    link_status: str | None
     linked_complaint_ids: list[str]
     created_at: str
     updated_at: str
@@ -105,7 +107,8 @@ def list_complaints(
             "live_priority": live,
             "ai_summary_en": row.english_summary,
             "status": row.status,
-            "possibly_related": row.primary_complaint_id is not None,
+            "possibly_related": row.primary_complaint_id is not None and row.link_status is None,
+            "link_status": row.link_status,
             "created_at": row.created_at.isoformat(),
         }
         for live, row in scored[:limit]
@@ -135,7 +138,8 @@ def complaint_detail(complaint_id: str, db: Session = Depends(get_db)):
         "live_priority": compute_live_priority(row, now=now),
         "days_waiting": _days_waiting(row.created_at, now),
         "primary_complaint_id": row.primary_complaint_id,
-        "possibly_related": row.primary_complaint_id is not None,
+        "possibly_related": row.primary_complaint_id is not None and row.link_status is None,
+        "link_status": row.link_status,
         "linked_complaint_ids": linked_ids,
         "created_at": row.created_at.isoformat(),
         "updated_at": row.updated_at.isoformat(),
@@ -177,3 +181,45 @@ def update_status(complaint_id: str, body: StatusUpdateRequest, db: Session = De
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
     return {"complaint_id": row.complaint_id, "status": row.status}
+
+
+class LinkReviewResponse(BaseModel):
+    complaint_id: str
+    primary_complaint_id: str | None
+    link_status: str | None
+
+
+def _member_or_409(complaint_id: str, db: Session) -> Complaint:
+    """The member complaint wearing an active (pending or confirmed) link."""
+    row = db.get(Complaint, complaint_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="complaint not found")
+    if row.primary_complaint_id is None:
+        raise HTTPException(status_code=409, detail="complaint has no active link suggestion")
+    return row
+
+
+@router.post("/complaints/{complaint_id}/link/confirm", response_model=LinkReviewResponse)
+def confirm_link(complaint_id: str, db: Session = Depends(get_db)):
+    """Officer accepts the duplicate suggestion: the link stays, review badge clears."""
+    row = _member_or_409(complaint_id, db)
+    row.link_status = "confirmed"
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"complaint_id": row.complaint_id, "primary_complaint_id": row.primary_complaint_id, "link_status": row.link_status}
+
+
+@router.post("/complaints/{complaint_id}/link/reject", response_model=LinkReviewResponse)
+def reject_link(complaint_id: str, db: Session = Depends(get_db)):
+    """Officer disagrees: unlink from the primary (final) — the priority boost goes away."""
+    row = _member_or_409(complaint_id, db)
+    primary = db.get(Complaint, row.primary_complaint_id)
+    if primary is not None:
+        links = [cid for cid in (primary.linked_complaint_ids or []) if cid != row.complaint_id]
+        primary.linked_complaint_ids = links
+        primary.linked_count = len(links)
+    row.primary_complaint_id = None
+    row.link_status = "rejected"
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"complaint_id": row.complaint_id, "primary_complaint_id": None, "link_status": "rejected"}

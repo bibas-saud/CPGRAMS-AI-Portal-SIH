@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { officerDetail, officerList, updateStatus } from "../api/client";
+import { confirmLink, officerDetail, officerList, rejectLink, updateStatus } from "../api/client";
 
 const STATUS_STYLES = {
   filed: "bg-blue-100 text-blue-700",
@@ -22,6 +22,7 @@ export default function OfficerDashboard() {
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
   const [busyStatus, setBusyStatus] = useState(false);
+  const [busyLink, setBusyLink] = useState(false);
   const [error, setError] = useState(false);
 
   async function load(filter = deptFilter) {
@@ -66,6 +67,28 @@ export default function OfficerDashboard() {
       // keep old status on failure
     } finally {
       setBusyStatus(false);
+    }
+  }
+
+  async function reviewLink(action) {
+    if (!detail || busyLink) return;
+    setBusyLink(true);
+    try {
+      const result = action === "confirm" ? await confirmLink(detail.complaint_id) : await rejectLink(detail.complaint_id);
+      setDetail({
+        ...detail,
+        primary_complaint_id: result.primary_complaint_id,
+        link_status: result.link_status,
+        possibly_related: result.primary_complaint_id !== null && result.link_status === null,
+      });
+      await load();
+      // also refresh the freshly opened detail so linked list/priority are current
+      const fresh = await officerDetail(detail.complaint_id);
+      setDetail(fresh);
+    } catch {
+      // keep current view on failure
+    } finally {
+      setBusyLink(false);
     }
   }
 
@@ -136,6 +159,11 @@ export default function OfficerDashboard() {
                           review
                         </span>
                       )}
+                      {r.link_status === "confirmed" && (
+                        <span className="ml-1 rounded bg-emerald-100 px-1 py-0.5 text-[9px] font-semibold text-emerald-700">
+                          related ✓
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-3">{r.category_id}</td>
                     <td className="px-3 py-3 text-slate-500">{r.pincode_or_area || "—"}</td>
@@ -193,8 +221,45 @@ export default function OfficerDashboard() {
             ) : (
               <div className="space-y-6 px-6 py-5">
                 {detail.possibly_related && (
-                  <div className="rounded-lg bg-purple-50 px-4 py-3 text-xs font-medium text-purple-700">
-                    possibly related — review
+                  <div className="rounded-lg bg-purple-50 px-4 py-3">
+                    <div className="text-xs font-medium text-purple-700">possibly related — review</div>
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        disabled={busyLink}
+                        onClick={() => reviewLink("confirm")}
+                        className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-40"
+                      >
+                        Related — keep linked
+                      </button>
+                      <button
+                        disabled={busyLink}
+                        onClick={() => reviewLink("reject")}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-40"
+                      >
+                        Not related — unlink
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {detail.link_status === "confirmed" && (
+                  <div className="rounded-lg bg-emerald-50 px-4 py-3">
+                    <div className="text-xs font-medium text-emerald-700">
+                      Related ✓ — confirmed by officer review
+                    </div>
+                    <button
+                      disabled={busyLink}
+                      onClick={() => reviewLink("reject")}
+                      className="mt-2 text-[11px] text-slate-500 hover:text-slate-700 hover:underline disabled:opacity-40"
+                    >
+                      Change: mark not related
+                    </button>
+                  </div>
+                )}
+
+                {detail.link_status === "rejected" && (
+                  <div className="rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-500">
+                    Marked not related by officer review
                   </div>
                 )}
 

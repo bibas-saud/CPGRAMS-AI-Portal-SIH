@@ -52,3 +52,13 @@ export async function updateStatus(id, status) {
   const { data } = await client.patch(`/officer/complaints/${id}/status`, { status });
   return data;
 }
+
+export async function confirmLink(id) {
+  const { data } = await client.post(`/officer/complaints/${id}/link/confirm`);
+  return data;
+}
+
+export async function rejectLink(id) {
+  const { data } = await client.post(`/officer/complaints/${id}/link/reject`);
+  return data;
+}
