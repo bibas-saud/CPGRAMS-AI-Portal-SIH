@@ -145,6 +145,65 @@ def test_id_generator_avoids_collision():
     assert cid.startswith("CRG-2026-")
 
 
+def test_stage2_fallback_links_similar_summaries_with_differing_areas():
+    """The measured real-world miss: identical issue, area strings differ by one
+    token set ('sector 24 ...' vs '...'), summaries near-identical but embedding
+    distance ~0.58 — stage 1 exact-area filter fails, stage 2 must catch it."""
+    a = file_complaint(
+        _session("municipal", utterances=["Dead bird found near the pond"]),
+        summarize_fn=_fake_summary(
+            "Dead bird found near pond, Sector 24, Peepal Wali Gali, Ankheer",
+            "sector 24 peepal wali gali ankheer",
+        ),
+    )
+    b = file_complaint(
+        _session("municipal", utterances=["Dead bird found in our lane"]),
+        summarize_fn=_fake_summary(
+            "Dead bird found, Peepal Wali Gali, Ankheer",
+            "peepal wali gali ankheer",
+        ),
+    )
+
+    assert b.linked is True
+    with Session(engine) as s:
+        row_a = s.get(complaint_service.Complaint, a.complaint_id)
+        row_b = s.get(complaint_service.Complaint, b.complaint_id)
+        assert row_b.primary_complaint_id == a.complaint_id
+        assert row_a.linked_count == 1
+        assert row_b.primary_complaint_id == a.complaint_id
+
+
+def test_stage2_never_links_disjoint_areas():
+    a = file_complaint(
+        _session("municipal", utterances=["dead bird"]),
+        summarize_fn=_fake_summary("Dead bird found near pond, Sector 24, Peepal Wali Gali", "sector 24 peepal wali gali"),
+    )
+    b = file_complaint(
+        _session("municipal", utterances=["water tanker missing"]),
+        summarize_fn=_fake_summary("Water tanker not delivered this week", "hinjewadi phase 2"),
+    )
+    assert b.linked is False
+    with Session(engine) as s:
+        row_b = s.get(complaint_service.Complaint, b.complaint_id)
+        assert row_b.primary_complaint_id is None
+
+
+def test_stage1_exact_area_still_preferred():
+    """Stage 1 (exact area + 0.15) remains the primary path."""
+    a = file_complaint(
+        _session("electricity", utterances=["no power"]),
+        summarize_fn=_fake_summary("Power outage, MG Road Sector 4", "mg road sector 4"),
+    )
+    b = file_complaint(
+        _session("electricity", utterances=["no power again"]),
+        summarize_fn=_fake_summary("Power outage, MG Road Sector 4", "mg road sector 4"),
+    )
+    assert b.linked is True
+    with Session(engine) as s:
+        row_b = s.get(complaint_service.Complaint, b.complaint_id)
+        assert row_b.primary_complaint_id == a.complaint_id
+
+
 def test_summarizer_fallback_when_llm_fails():
     """If the LLM returns no tool call, the real summarizer still produces a
     deterministic fallback summary so filing never blocks (Section 7)."""

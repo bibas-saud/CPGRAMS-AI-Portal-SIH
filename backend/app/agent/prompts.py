@@ -172,7 +172,7 @@ SUMMARIZE_TOOL = {
                     "type": "string",
                     "description": (
                         "A 6-digit pincode if one was given anywhere in the conversation; otherwise a normalized "
-                        "locality string (lowercased, landmarks/district/city suffixes stripped, e.g. "
+                        "locality string (lowercased, punctuation dropped, landmarks/district/city suffixes stripped, e.g. "
                         "'mg road sector 4'); empty string only if no location was ever given."
                     ),
                 },
@@ -197,7 +197,13 @@ def summarize_system(language: str, category_id: str, transcript_text: str, coll
         "spoke Hindi — this is what duplicate detection embeds.\n"
         "- pincode_or_area: a 6-digit pincode if one appears anywhere; otherwise the most specific locality "
         "normalized to lowercase with city/district/state/landmark-type suffixes stripped "
-        "(e.g. 'MG Road Sector 4, Pune' -> 'mg road sector 4'). Empty string only if no location was ever given."
+        "(e.g. 'MG Road Sector 4, Pune' -> 'mg road sector 4'). Empty string only if no location was ever given.\n\n"
+        "Consistency rules (duplicate detection depends on them):\n"
+        "- The SAME real-world area must ALWAYS normalize to the SAME string, regardless of how the citizen "
+        "phrased it. Keep street/colony/gali names and sector/ward numbers; DROP landmark qualifiers "
+        "('near the pond', 'opposite the temple') and building names from pincode_or_area.\n"
+        "- Use the same fixed phrasing for the same issue type in english_summary; add incident-specific "
+        "detail AFTER the canonical 'issue, area' prefix, not inside it."
     )
 
 

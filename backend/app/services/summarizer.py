@@ -4,6 +4,7 @@ from app.agent import prompts
 from app.agent.schemas import SessionState
 from app.providers.base import LLMProvider
 from app.providers.factory import get_llm_provider
+from app.services.duplicate_detector import normalize_area
 
 PINCODE_RE = re.compile(r"^\d{6}$")
 
@@ -33,8 +34,9 @@ def summarize(session: SessionState, llm: LLMProvider | None = None) -> tuple[st
         parts = [session.category] + [v for v in session.collected_fields.values() if v.strip()]
         summary = "; ".join(parts)
     raw_area = (args.get("pincode_or_area") or "").strip() if isinstance(args, dict) else ""
-    if not raw_area:
+    normalized = normalize_area(raw_area)
+    if not normalized:
         return summary, None
-    if PINCODE_RE.match(raw_area):
-        return summary, raw_area
-    return summary, raw_area.lower()
+    if PINCODE_RE.match(normalized):
+        return summary, normalized
+    return summary, normalized
