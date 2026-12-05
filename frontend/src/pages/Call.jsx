@@ -381,7 +381,23 @@ export default function Call({ onTrack, onNavigate }) {
                 <code className="font-mono text-base font-bold text-white">
                   {filed.complaint_id}
                 </code>
-                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <div className="mt-2 space-y-1 text-xs">
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-400">{strings.chat.department[lang]}</span>
+                    <span className="text-right font-medium text-slate-200">
+                      {filed.department}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-400">
+                      {strings.chat.expected_resolution[lang]}
+                    </span>
+                    <span className="font-medium text-slate-200">
+                      {filed.sla_days} {strings.chat.days[lang]}
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <button
                     onClick={() => onTrack(filed.complaint_id)}
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-400"
