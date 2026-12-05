@@ -21,11 +21,16 @@ export default function App() {
 
   useEffect(() => {
     let alive = true;
-    warmUp().then((ok) => {
+    const checkApi = async () => {
+      const ok = await warmUp();
       if (alive) setApiStatus(ok ? "ready" : "offline");
-    });
+    };
+    checkApi();
+    // Keep a demo tab's backend warm while it is open.
+    const timer = setInterval(checkApi, 10 * 60 * 1000);
     return () => {
       alive = false;
+      clearInterval(timer);
     };
   }, []);
 
