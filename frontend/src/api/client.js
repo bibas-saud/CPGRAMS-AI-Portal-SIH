@@ -20,11 +20,18 @@ export async function lockCategory(sessionId, categoryId) {
 }
 
 export async function sendAudio(sessionId, blob, mime = "audio/webm") {
+  const extension = mime.includes("mp4")
+    ? "m4a"
+    : mime.includes("ogg")
+      ? "ogg"
+      : mime.includes("wav")
+        ? "wav"
+        : "webm";
   const form = new FormData();
-  form.append("file", new Blob([blob], { type: mime }), "speech.webm");
+  form.append("file", new Blob([blob], { type: mime }), `speech.${extension}`);
   form.append("session_id", sessionId);
   const { data } = await client.post("/chat/audio", form);
-  return data; // {reply, stage, user_text}
+  return data; // {reply, stage, user_text, confirmation?, filed_complaint?}
 }
 
 export async function getComplaintStatus(id) {
@@ -35,6 +42,16 @@ export async function getComplaintStatus(id) {
 export async function officerList(department = null) {
   const params = department ? { department } : {};
   const { data } = await client.get("/officer/complaints", { params });
+  return data;
+}
+
+export async function officerDepartments() {
+  const { data } = await client.get("/officer/departments");
+  return data;
+}
+
+export async function officerStats() {
+  const { data } = await client.get("/officer/stats");
   return data;
 }
 

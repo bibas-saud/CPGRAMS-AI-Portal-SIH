@@ -1,44 +1,326 @@
 {
-  "greeting": {"en": "Hello, what is your complaint?", "hi": "नमस्ते, आपकी शिकायत क्या है?"},
-  "confirmed": {"en": "Your complaint has been filed. ID: {id}, Department: {dept}, Expected resolution: {sla} days.",
-                "hi": "आपकी शिकायत दर्ज कर ली गई है। आईडी: {id}, विभाग: {dept}, अपेक्षित समाधान: {sla} दिन।"},
-  "network_error": {"en": "Sorry, I'm having trouble right now — please try again in a moment.",
-                    "hi": "क्षमा करें, अभी कुछ तकनीकी समस्या है — कृपया थोड़ी देर में पुनः प्रयास करें।"},
-  "pick_category": {"en": "Please pick the closest category:", "hi": "कृपया सबसे नज़दीकी श्रेणी चुनें:"},
-  "app_title": {"en": "CPGRAMS AI Grievance Portal", "hi": "सीपीग्राम्स एआई शिकायत पोर्टल"},
-  "choose_language": {"en": "Choose your preferred language to begin", "hi": "शुरू करने के लिए अपनी भाषा चुनें"},
-  "input_placeholder": {"en": "Type your grievance…", "hi": "अपनी शिकायत लिखें…"},
-  "send": {"en": "Send", "hi": "भेजें"},
-  "file_it": {"en": "Yes, file this complaint", "hi": "हाँ, यह शिकायत दर्ज करें"},
-  "dont_file": {"en": "No, I want to correct something", "hi": "नहीं, मुझे कुछ ठीक करना है"},
-  "new_session": {"en": "File another complaint", "hi": "और शिकायत दर्ज करें"},
-  "you_heard": {"en": "I heard", "hi": "मुझे सुनाई दिया"},
-  "call_title": {"en": "Simulated voice helpline", "hi": "सिम्युलेटेड वॉयस हेल्पलाइन"},
-  "call_hint": {"en": "Press and hold the mic, speak, then release", "hi": "माइक दबाकर रखें, बोलें, फिर छोड़ें"},
-  "call_listening": {"en": "Listening…", "hi": "सुन रहा हूँ…"},
-  "call_thinking": {"en": "Thinking…", "hi": "सोच रहा हूँ…"},
-  "call_mic_error": {"en": "Microphone unavailable — run on localhost/https and allow mic access.",
-                      "hi": "माइक्रोफ़ोन उपलब्ध नहीं — localhost/https पर चलाएं और माइक की अनुमति दें।"},
-  "call_connected": {"en": "Connected — CPGRAMS helpline", "hi": "कनेक्टेड — सीपीग्राम्स हेल्पलाइन"},
-  "stage_label": {"en": "Stage", "hi": "चरण"},
-  "col_id": {"en": "ID", "hi": "आईडी"},
-  "col_category": {"en": "Category", "hi": "श्रेणी"},
-  "col_location": {"en": "Location", "hi": "स्थान"},
-  "col_days": {"en": "Days waiting", "hi": "दिन प्रतीक्षा"},
-  "col_linked": {"en": "Linked", "hi": "जुड़ी शिकायतें"},
-  "col_priority": {"en": "Priority", "hi": "प्राथमिकता"},
-  "col_summary": {"en": "AI summary (EN)", "hi": "एआई सारांश (अंग्रेज़ी)"},
-  "col_status": {"en": "Status", "hi": "स्थिति"},
-  "refresh": {"en": "Refresh", "hi": "रिफ्रेश"},
-  "all_departments": {"en": "All departments", "hi": "सभी विभाग"},
-  "detail_title": {"en": "Complaint detail", "hi": "शिकायत विवरण"},
-  "detail_transcript": {"en": "Full transcript", "hi": "पूरा संवाद"},
-  "detail_fields": {"en": "Collected fields", "hi": "एकत्र विवरण"},
-  "detail_linked": {"en": "Linked complaints", "hi": "जुड़ी शिकायतें"},
-  "possibly_related": {"en": "possibly related — review", "hi": "संभावित रूप से संबंधित — समीक्षा करें"},
-  "change_status": {"en": "Update status", "hi": "स्थिति बदलें"},
-  "close": {"en": "Close", "hi": "बंद करें"},
-  "loading": {"en": "Loading…", "hi": "लोड हो रहा है…"},
-  "sla_days": {"en": "SLA", "hi": "एसएलए"},
-  "no_rows": {"en": "No complaints found", "hi": "कोई शिकायत नहीं मिली"}
+  "greeting": {
+    "en": "Hello, what is your complaint?",
+    "hi": "नमस्ते, आपकी शिकायत क्या है?"
+  },
+  "confirmed": {
+    "en": "Your complaint has been filed. ID: {id}, Department: {dept}, Expected resolution: {sla} days.",
+    "hi": "आपकी शिकायत दर्ज कर ली गई है। आईडी: {id}, विभाग: {dept}, अपेक्षित समाधान: {sla} दिन।"
+  },
+  "network_error": {
+    "en": "Sorry, I'm having trouble right now — please try again in a moment.",
+    "hi": "क्षमा करें, अभी कुछ तकनीकी समस्या है — कृपया थोड़ी देर में पुनः प्रयास करें।"
+  },
+  "pick_category": {
+    "en": "Please pick the closest category:",
+    "hi": "कृपया सबसे नज़दीकी श्रेणी चुनें:"
+  },
+  "app_title": {
+    "en": "CPGRAMS AI Portal",
+    "hi": "सीपीग्राम्स एआई पोर्टल"
+  },
+  "app_tagline": {
+    "en": "AI-assisted public grievance redressal",
+    "hi": "एआई-सहायता प्राप्त जन शिकायत निवारण"
+  },
+  "choose_language": {
+    "en": "Choose your preferred language to begin",
+    "hi": "शुरू करने के लिए अपनी भाषा चुनें"
+  },
+  "input_placeholder": {
+    "en": "Type your grievance…",
+    "hi": "अपनी शिकायत लिखें…"
+  },
+  "send": {
+    "en": "Send",
+    "hi": "भेजें"
+  },
+  "file_it": {
+    "en": "Yes, file this complaint",
+    "hi": "हाँ, यह शिकायत दर्ज करें"
+  },
+  "dont_file": {
+    "en": "No, I want to correct something",
+    "hi": "नहीं, मुझे कुछ ठीक करना है"
+  },
+  "new_session": {
+    "en": "File another complaint",
+    "hi": "और शिकायत दर्ज करें"
+  },
+  "you_heard": {
+    "en": "I heard",
+    "hi": "मुझे सुनाई दिया"
+  },
+  "call_title": {
+    "en": "Simulated voice helpline",
+    "hi": "सिम्युलेटेड वॉयस हेल्पलाइन"
+  },
+  "call_hint": {
+    "en": "Press and hold the mic, speak, then release",
+    "hi": "माइक दबाकर रखें, बोलें, फिर छोड़ें"
+  },
+  "call_listening": {
+    "en": "Listening…",
+    "hi": "सुन रहा हूँ…"
+  },
+  "call_thinking": {
+    "en": "Thinking…",
+    "hi": "सोच रहा हूँ…"
+  },
+  "call_mic_error": {
+    "en": "Microphone unavailable — use localhost/https and allow mic access.",
+    "hi": "माइक्रोफ़ोन उपलब्ध नहीं — localhost/https पर चलाएं और माइक की अनुमति दें।"
+  },
+  "call_too_short": {
+    "en": "That clip was too short. Hold the mic, speak, then release.",
+    "hi": "यह क्लिप बहुत छोटी थी। माइक दबाकर रखें, बोलें, फिर छोड़ें।"
+  },
+  "call_connected": {
+    "en": "Connected — CPGRAMS helpline",
+    "hi": "कनेक्टेड — सीपीग्राम्स हेल्पलाइन"
+  },
+  "nav": {
+    "chat": { "en": "Chat", "hi": "चैट" },
+    "voice": { "en": "Voice", "hi": "वॉयस" },
+    "track": { "en": "Track", "hi": "स्थिति" },
+    "officer": { "en": "Officer", "hi": "अधिकारी" }
+  },
+  "common": {
+    "back": { "en": "Back", "hi": "वापस" },
+    "close": { "en": "Close", "hi": "बंद करें" },
+    "cancel": { "en": "Cancel", "hi": "रद्द करें" },
+    "retry": { "en": "Try again", "hi": "फिर प्रयास करें" },
+    "refresh": { "en": "Refresh", "hi": "रिफ्रेश" },
+    "loading": { "en": "Loading…", "hi": "लोड हो रहा है…" },
+    "copy": { "en": "Copy", "hi": "कॉपी करें" },
+    "copied": { "en": "Copied", "hi": "कॉपी हो गया" },
+    "new_complaint": { "en": "New complaint", "hi": "नई शिकायत" },
+    "open_chat": { "en": "Open text chat", "hi": "टेक्स्ट चैट खोलें" },
+    "open_voice": { "en": "Open voice helpline", "hi": "वॉयस हेल्पलाइन खोलें" },
+    "open_track": { "en": "Track a complaint", "hi": "शिकायत की स्थिति देखें" },
+    "open_dashboard": { "en": "Officer dashboard", "hi": "अधिकारी डैशबोर्ड" },
+    "online": { "en": "AI ready", "hi": "एआई तैयार" },
+    "service_waking": { "en": "Connecting to the service…", "hi": "सेवा से जुड़ रहे हैं…" },
+    "cold_start_note": {
+      "en": "The demo server sleeps when idle. Waking it up can take up to a minute.",
+      "hi": "डेमो सर्वर निष्क्रिय होने पर सो जाता है। इसे जगाने में एक मिनट तक लग सकता है।"
+    },
+    "try_again_note": {
+      "en": "If this keeps happening, please retry in a moment.",
+      "hi": "अगर ऐसा बार-बार हो, तो कृपया थोड़ी देर में पुनः प्रयास करें।"
+    }
+  },
+  "landing": {
+    "badge": {
+      "en": "Government of India · SIH demo build",
+      "hi": "भारत सरकार · एसआईएच डेमो बिल्ड"
+    },
+    "title": {
+      "en": "Your grievance, heard and routed.",
+      "hi": "आपकी शिकायत, सुनी और सही विभाग तक पहुँचाई गई।"
+    },
+    "subtitle": {
+      "en": "Tell us what went wrong in English or Hindi. Our AI asks the right questions, files your complaint with the correct department, and gives you a real tracking ID.",
+      "hi": "अंग्रेज़ी या हिंदी में बताएं कि क्या समस्या हुई। हमारा एआई सही सवाल पूछता है, आपकी शिकायत सही विभाग में दर्ज करता है और एक असली ट्रैकिंग आईडी देता है।"
+    },
+    "english_title": { "en": "Continue in English", "hi": "अंग्रेज़ी में जारी रखें" },
+    "english_desc": {
+      "en": "Chat or speak your complaint in English.",
+      "hi": "अपनी शिकायत अंग्रेज़ी में लिखें या बोलें।"
+    },
+    "hindi_title": { "en": "हिंदी में जारी रखें", "hi": "हिंदी में जारी रखें" },
+    "hindi_desc": {
+      "en": "अपनी शिकायत हिंदी में लिखें या बोलें।",
+      "hi": "अपनी शिकायत हिंदी में लिखें या बोलें।"
+    },
+    "or": { "en": "or", "hi": "या" },
+    "how_title": { "en": "How it works", "hi": "यह कैसे काम करता है" },
+    "how_subtitle": {
+      "en": "From your first sentence to a routed complaint in four steps.",
+      "hi": "आपके पहले वाक्य से शिकायत दर्ज होने तक चार आसान चरण।"
+    },
+    "step1_title": { "en": "Describe the issue", "hi": "समस्या बताएं" },
+    "step1_desc": {
+      "en": "Type or speak naturally — no forms to fill.",
+      "hi": "स्वाभाविक रूप से लिखें या बोलें — कोई फॉर्म नहीं भरना।"
+    },
+    "step2_title": { "en": "AI understands", "hi": "एआई समझता है" },
+    "step2_desc": {
+      "en": "It identifies the category and asks only what is missing.",
+      "hi": "यह श्रेणी पहचानता है और केवल ज़रूरी जानकारी पूछता है।"
+    },
+    "step3_title": { "en": "Review & confirm", "hi": "जाँचें और पुष्टि करें" },
+    "step3_desc": {
+      "en": "Read back the details before anything is filed.",
+      "hi": "दर्ज करने से पहले विवरण एक बार देख लें।"
+    },
+    "step4_title": { "en": "Track it live", "hi": "स्थिति ट्रैक करें" },
+    "step4_desc": {
+      "en": "Get an ID, department, SLA and status updates.",
+      "hi": "आईडी, विभाग, एसएलए और स्थिति अपडेट पाएं।"
+    },
+    "features_title": { "en": "Built for real Indian grievances", "hi": "असली भारतीय शिकायतों के लिए बनाया गया" },
+    "feature_bilingual_title": { "en": "Bilingual by design", "hi": "द्विभाषी डिज़ाइन" },
+    "feature_bilingual_desc": {
+      "en": "Understands Hinglish, replies in the language you choose.",
+      "hi": "हिंग्लिश समझता है, आपकी चुनी भाषा में जवाब देता है।"
+    },
+    "feature_voice_title": { "en": "Talk or type", "hi": "बोलें या लिखें" },
+    "feature_voice_desc": {
+      "en": "A simulated voice call with speech-to-text and spoken replies.",
+      "hi": "स्पीच-टू-टेक्स्ट और बोले गए जवाबों के साथ सिम्युलेटेड कॉल।"
+    },
+    "feature_routing_title": { "en": "Right department, right SLA", "hi": "सही विभाग, सही एसएलए" },
+    "feature_routing_desc": {
+      "en": "Every category is mapped to an owning department and deadline.",
+      "hi": "हर श्रेणी को संबंधित विभाग और समय-सीमा से जोड़ा गया है।"
+    },
+    "feature_priority_title": { "en": "Live priority queue", "hi": "लाइव प्राथमिकता सूची" },
+    "feature_priority_desc": {
+      "en": "Priority rises with waiting time and related complaints.",
+      "hi": "प्रतीक्षा समय और संबंधित शिकायतों से प्राथमिकता बढ़ती है।"
+    },
+    "stat_categories": { "en": "grievance categories", "hi": "शिकायत श्रेणियाँ" },
+    "stat_subcategories": { "en": "specific issue types", "hi": "विशिष्ट समस्या प्रकार" },
+    "stat_languages": { "en": "languages supported", "hi": "समर्थित भाषाएँ" },
+    "stat_sla": { "en": "fastest resolution SLA", "hi": "सबसे तेज़ समाधान एसएलए" },
+    "disclaimer": {
+      "en": "Demo build for Smart India Hackathon. Not an official Government of India portal.",
+      "hi": "स्मार्ट इंडिया हैकाथॉन के लिए डेमो बिल्ड। यह भारत सरकार का आधिकारिक पोर्टल नहीं है।"
+    }
+  },
+  "stage": {
+    "describe": { "en": "Describe the issue", "hi": "समस्या बताएं" },
+    "details": { "en": "Collecting details", "hi": "विवरण एकत्र हो रहा है" },
+    "confirm": { "en": "Ready to confirm", "hi": "पुष्टि के लिए तैयार" },
+    "filed": { "en": "Complaint filed", "hi": "शिकायत दर्ज" }
+  },
+  "chat": {
+    "title": { "en": "Citizen grievance intake", "hi": "नागरिक शिकायत सेवा" },
+    "listening": { "en": "AI is listening", "hi": "एआई सुन रहा है" },
+    "thinking": { "en": "AI is thinking…", "hi": "एआई सोच रहा है…" },
+    "awaiting_confirm": { "en": "Waiting for your confirmation", "hi": "आपकी पुष्टि की प्रतीक्षा है" },
+    "review_title": { "en": "Review before filing", "hi": "दर्ज करने से पहले जाँचें" },
+    "review_hint": {
+      "en": "Check the category and details below. You can correct anything before filing.",
+      "hi": "नीचे श्रेणी और विवरण जाँचें। दर्ज करने से पहले कुछ भी ठीक कर सकते हैं।"
+    },
+    "success_title": { "en": "Complaint filed successfully", "hi": "शिकायत सफलतापूर्वक दर्ज हुई" },
+    "success_hint": {
+      "en": "Save this ID — you can use it to check the status anytime.",
+      "hi": "यह आईडी संभालकर रखें — इससे आप कभी भी स्थिति देख सकते हैं।"
+    },
+    "category": { "en": "Category", "hi": "श्रेणी" },
+    "department": { "en": "Department", "hi": "विभाग" },
+    "expected_resolution": { "en": "Expected resolution", "hi": "अपेक्षित समाधान" },
+    "correct_in_chat": { "en": "Correct in chat", "hi": "चैट में ठीक करें" },
+    "days": { "en": "days", "hi": "दिन" },
+    "track_this": { "en": "Track this complaint", "hi": "इस शिकायत की स्थिति देखें" },
+    "another": { "en": "File another complaint", "hi": "और शिकायत दर्ज करें" },
+    "chips_hint": {
+      "en": "Choose the closest category to continue.",
+      "hi": "जारी रखने के लिए सबसे नज़दीकी श्रेणी चुनें।"
+    },
+    "input_hint": { "en": "Press Enter to send", "hi": "भेजने के लिए Enter दबाएं" },
+    "session_error": {
+      "en": "We couldn't start a session. The service may still be waking up.",
+      "hi": "सेशन शुरू नहीं हो सका। सेवा अभी शुरू हो रही हो सकती है।"
+    },
+    "connect": { "en": "Connecting to your grievance assistant", "hi": "आपके शिकायत सहायक से जुड़ रहे हैं" }
+  },
+  "track": {
+    "title": { "en": "Track your grievance", "hi": "अपनी शिकायत की स्थिति देखें" },
+    "subtitle": {
+      "en": "Enter the complaint ID you received after filing to see its current status.",
+      "hi": "दर्ज करने के बाद मिली शिकायत आईडी डालकर उसकी वर्तमान स्थिति देखें।"
+    },
+    "placeholder": { "en": "CRG-2026-XXXXX", "hi": "CRG-2026-XXXXX" },
+    "button": { "en": "Check status", "hi": "स्थिति देखें" },
+    "not_found": {
+      "en": "We couldn't find a complaint with that ID. Check the ID and try again.",
+      "hi": "इस आईडी से कोई शिकायत नहीं मिली। आईडी जाँचकर फिर प्रयास करें।"
+    },
+    "invalid": {
+      "en": "Enter a complaint ID to continue.",
+      "hi": "जारी रखने के लिए शिकायत आईडी दर्ज करें।"
+    },
+    "service_error": {
+      "en": "Couldn't reach the service. Please retry in a moment.",
+      "hi": "सेवा तक नहीं पहुँच सके। कृपया थोड़ी देर में पुनः प्रयास करें।"
+    },
+    "filed_on": { "en": "Filed on", "hi": "दर्ज तिथि" },
+    "expected_by": { "en": "Expected by", "hi": "अपेक्षित तिथि" },
+    "days_waiting": { "en": "Days waiting", "hi": "प्रतीक्षा के दिन" },
+    "overdue": {
+      "en": "Past the expected resolution date",
+      "hi": "अपेक्षित समाधान तिथि बीत चुकी है"
+    },
+    "on_time": { "en": "Within the expected timeline", "hi": "अपेक्षित समय-सीमा के भीतर" },
+    "timeline": { "en": "Progress", "hi": "प्रगति" },
+    "no_id_title": { "en": "Where do I find my ID?", "hi": "मुझे अपनी आईडी कहाँ मिलेगी?" },
+    "no_id_desc": {
+      "en": "It was shown on screen after you filed, and looks like CRG-2026-48213.",
+      "hi": "दर्ज करने के बाद स्क्रीन पर दिखाई गई थी, जैसे CRG-2026-48213।"
+    },
+    "file_new": { "en": "File a new complaint", "hi": "नई शिकायत दर्ज करें" }
+  },
+  "officer": {
+    "title": { "en": "Officer dashboard", "hi": "अधिकारी डैशबोर्ड" },
+    "subtitle": { "en": "Live priority queue across all departments", "hi": "सभी विभागों की लाइव प्राथमिकता सूची" },
+    "search": { "en": "Search ID, summary, location…", "hi": "आईडी, सारांश, स्थान खोजें…" },
+    "all_departments": { "en": "All departments", "hi": "सभी विभाग" },
+    "all_statuses": { "en": "All statuses", "hi": "सभी स्थितियाँ" },
+    "total": { "en": "Total complaints", "hi": "कुल शिकायतें" },
+    "filed": { "en": "Filed", "hi": "दर्ज" },
+    "in_progress": { "en": "In progress", "hi": "प्रगति में" },
+    "resolved": { "en": "Resolved", "hi": "हल" },
+    "high_priority": { "en": "High priority", "hi": "उच्च प्राथमिकता" },
+    "linked": { "en": "Linked reports", "hi": "जुड़ी रिपोर्टें" },
+    "live": { "en": "Live", "hi": "लाइव" },
+    "updated": { "en": "Updated", "hi": "अपडेट" },
+    "empty_title": { "en": "No complaints match your filters", "hi": "आपके फ़िल्टर से कोई शिकायत नहीं मिली" },
+    "empty_desc": {
+      "en": "Try clearing the search or choosing a different department.",
+      "hi": "खोज साफ़ करें या दूसरा विभाग चुनें।"
+    },
+    "error_title": { "en": "Couldn't load complaints", "hi": "शिकायतें लोड नहीं हो सकीं" },
+    "error_desc": {
+      "en": "The API may be waking up. Try again in a moment.",
+      "hi": "एपीआई शुरू हो रही हो सकती है। थोड़ी देर में फिर प्रयास करें।"
+    },
+    "detail_title": { "en": "Complaint detail", "hi": "शिकायत विवरण" },
+    "citizen_language": { "en": "Citizen language", "hi": "नागरिक की भाषा" },
+    "base_priority": { "en": "Base priority", "hi": "आधार प्राथमिकता" },
+    "live_priority": { "en": "Live priority", "hi": "लाइव प्राथमिकता" },
+    "ai_summary": { "en": "AI-generated summary (English)", "hi": "एआई सारांश (अंग्रेज़ी)" },
+    "ai_summary_note": {
+      "en": "This is a normalized AI summary for triage, not the citizen's exact words.",
+      "hi": "यह ट्रायाज के लिए एआई सारांश है, नागरिक के मूल शब्द नहीं।"
+    },
+    "collected_fields": { "en": "Collected fields", "hi": "एकत्र विवरण" },
+    "transcript": { "en": "Full transcript", "hi": "पूरा संवाद" },
+    "linked_complaints": { "en": "Linked complaints", "hi": "जुड़ी शिकायतें" },
+    "review_badge": { "en": "possibly related", "hi": "संभवतः संबंधित" },
+    "review_title": { "en": "Possibly related — review", "hi": "संभवतः संबंधित — समीक्षा करें" },
+    "review_desc": {
+      "en": "This complaint matched another report by category and location. Keep it linked or unlink it.",
+      "hi": "यह शिकायत श्रेणी और स्थान के आधार पर दूसरी रिपोर्ट से मिली। लिंक रखें या हटाएं।"
+    },
+    "keep_linked": { "en": "Related — keep linked", "hi": "संबंधित — लिंक रखें" },
+    "unlink": { "en": "Not related — unlink", "hi": "संबंधित नहीं — अनलिंक करें" },
+    "confirmed_link": { "en": "Related ✓ — confirmed by officer", "hi": "संबंधित ✓ — अधिकारी द्वारा पुष्टि" },
+    "rejected_link": { "en": "Marked not related", "hi": "संबंधित नहीं चिह्नित" },
+    "change_link": { "en": "Change: mark not related", "hi": "बदलें: संबंधित नहीं चिह्नित करें" },
+    "update_status": { "en": "Update status", "hi": "स्थिति अपडेट करें" },
+    "mark_in_progress": { "en": "Mark in progress", "hi": "प्रगति में लगाएं" },
+    "mark_resolved": { "en": "Mark resolved", "hi": "हल चिह्नित करें" },
+    "already_resolved": { "en": "Already resolved", "hi": "पहले ही हल" },
+    "close": { "en": "Close", "hi": "बंद करें" },
+    "priority_hint": { "en": "Live priority = base + waiting time + linked reports", "hi": "लाइव प्राथमिकता = आधार + प्रतीक्षा समय + जुड़ी रिपोर्टें" }
+  },
+  "status": {
+    "filed": { "en": "Filed", "hi": "दर्ज" },
+    "in_progress": { "en": "In progress", "hi": "प्रगति में" },
+    "resolved": { "en": "Resolved", "hi": "हल" }
+  }
 }
