@@ -70,6 +70,8 @@ export default function Call({ onTrack, onNavigate }) {
   const chunksRef = useRef([]);
   const startedAtRef = useRef(0);
   const durationRef = useRef(0);
+  const requestRef = useRef(false);
+  const sessionRequestRef = useRef(0);
   const bottomRef = useRef(null);
   const voices = useVoices();
 
@@ -78,6 +80,7 @@ export default function Call({ onTrack, onNavigate }) {
   }, [messages, recording, processing, confirmation, filed]);
 
   async function startCall(language) {
+    const requestId = ++sessionRequestRef.current;
     setLang(language);
     setInitializing(true);
     setInitError(false);
@@ -87,20 +90,23 @@ export default function Call({ onTrack, onNavigate }) {
     setStage("AWAITING_FIRST_MESSAGE");
     try {
       const data = await createSession(language);
+      if (requestId !== sessionRequestRef.current) return;
       setSession(data);
       setStage(data.stage);
       const greeting = strings.greeting[language];
       setMessages([{ role: "assistant", text: greeting }]);
       speak(greeting, language, voices);
     } catch {
+      if (requestId !== sessionRequestRef.current) return;
       setInitError(true);
       setSession(null);
     } finally {
-      setInitializing(false);
+      if (requestId === sessionRequestRef.current) setInitializing(false);
     }
   }
 
   function reset() {
+    sessionRequestRef.current += 1;
     speechSynthesis?.cancel?.();
     setLang(null);
     setSession(null);
@@ -118,21 +124,21 @@ export default function Call({ onTrack, onNavigate }) {
   function appendAssistant(data) {
     if (data.filed_complaint) {
       setFiled(data.filed_complaint);
-      setMessages((current) => [
-        ...current,
-        { role: "assistant", kind: "success", filed: data.filed_complaint, text: data.reply },
-      ]);
+      setConfirmation(null);
+      speak(data.reply, lang, voices);
+    } else if (data.confirmation) {
+      setConfirmation(data.confirmation);
       speak(data.reply, lang, voices);
     } else {
       setMessages((current) => [...current, { role: "assistant", text: data.reply }]);
-      setConfirmation(data.confirmation || null);
+      setConfirmation(null);
       speak(data.reply, lang, voices);
     }
     setStage(data.stage);
   }
 
   async function startPress(event) {
-    if (!session || processing || recording || filed) return;
+    if (!session || processing || recording || filed || recorderRef.current) return;
     startedAtRef.current = event?.timeStamp || 0;
     setMicError(false);
     try {
@@ -150,6 +156,7 @@ export default function Call({ onTrack, onNavigate }) {
       };
       recorder.onstop = () => {
         stream.getTracks().forEach((track) => track.stop());
+        recorderRef.current = null;
         const blob = new Blob(chunksRef.current, {
           type: recorder.mimeType || "audio/webm",
         });
@@ -202,9 +209,9 @@ export default function Call({ onTrack, onNavigate }) {
   }
 
   async function fileFromCard() {
-    if (!session || processing) return;
+    if (!session || processing || requestRef.current) return;
+    requestRef.current = true;
     setProcessing(true);
-    setConfirmation(null);
     try {
       const data = await sendMessage(session.session_id, strings.file_it[lang]);
       appendAssistant(data);
@@ -214,6 +221,7 @@ export default function Call({ onTrack, onNavigate }) {
         { role: "assistant", kind: "error", text: strings.network_error[lang] },
       ]);
     } finally {
+      requestRef.current = false;
       setProcessing(false);
     }
   }
@@ -228,7 +236,7 @@ export default function Call({ onTrack, onNavigate }) {
     return (
       <DarkState
         icon={<Spinner className="h-8 w-8" />}
-        title={strings.call_connected[lang]}
+        title={strings.common.service_waking[lang]}
         description={strings.common.cold_start_note[lang]}
         actionLabel={strings.common.cancel[lang]}
         onAction={reset}
@@ -273,7 +281,8 @@ export default function Call({ onTrack, onNavigate }) {
           </div>
           <button
             onClick={reset}
-            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10"
+            disabled={processing || recording}
+            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10 disabled:opacity-40"
           >
             {strings.common.new_complaint[lang]}
           </button>

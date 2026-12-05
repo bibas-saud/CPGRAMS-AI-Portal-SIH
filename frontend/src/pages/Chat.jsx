@@ -35,12 +35,15 @@ export default function Chat({ onTrack, onNavigate }) {
   const [copied, setCopied] = useState(false);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
+  const requestRef = useRef(false);
+  const sessionRequestRef = useRef(0);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, chips, busy]);
 
   async function startSession(language) {
+    const requestId = ++sessionRequestRef.current;
     setLang(language);
     setInitializing(true);
     setInitError(false);
@@ -50,19 +53,22 @@ export default function Chat({ onTrack, onNavigate }) {
     setStage("AWAITING_FIRST_MESSAGE");
     try {
       const data = await createSession(language);
+      if (requestId !== sessionRequestRef.current) return;
       setSession(data);
       setMessages([{ role: "assistant", text: strings.greeting[language] }]);
       setStage(data.stage);
       setTimeout(() => inputRef.current?.focus(), 50);
     } catch {
+      if (requestId !== sessionRequestRef.current) return;
       setInitError(true);
       setSession(null);
     } finally {
-      setInitializing(false);
+      if (requestId === sessionRequestRef.current) setInitializing(false);
     }
   }
 
   function reset() {
+    sessionRequestRef.current += 1;
     setLang(null);
     setSession(null);
     setMessages([]);
@@ -90,7 +96,7 @@ export default function Chat({ onTrack, onNavigate }) {
       ]);
     } else if (data.confirmation) {
       setMessages((current) => [
-        ...current,
+        ...current.filter((item) => item.kind !== "confirmation"),
         {
           role: "assistant",
           kind: "confirmation",
@@ -133,7 +139,8 @@ export default function Chat({ onTrack, onNavigate }) {
 
   async function submit(text) {
     const clean = text.trim();
-    if (!clean || busy || !session || stage === "DONE") return;
+    if (!clean || busy || !session || stage === "DONE" || requestRef.current) return;
+    requestRef.current = true;
     setMessages((current) => [...current, { role: "user", text: clean }]);
     setInput("");
     setChips(null);
@@ -144,12 +151,14 @@ export default function Chat({ onTrack, onNavigate }) {
     } catch (error) {
       handleRequestError(error);
     } finally {
+      requestRef.current = false;
       setBusy(false);
     }
   }
 
   async function pickChip(categoryId) {
-    if (busy || !session) return;
+    if (busy || !session || requestRef.current) return;
+    requestRef.current = true;
     setChips(null);
     setBusy(true);
     try {
@@ -158,6 +167,7 @@ export default function Chat({ onTrack, onNavigate }) {
     } catch (error) {
       handleRequestError(error);
     } finally {
+      requestRef.current = false;
       setBusy(false);
     }
   }
@@ -268,7 +278,8 @@ export default function Chat({ onTrack, onNavigate }) {
           </div>
           <button
             onClick={reset}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+            disabled={busy}
+            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
           >
             {strings.common.new_complaint[lang]}
           </button>
