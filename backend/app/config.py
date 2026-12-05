@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     embedding_backend: str = "auto"  # auto | hash (hash skips PyTorch)
     supported_languages: str = "en,hi"
     cors_origins: str = ""  # extra comma-separated origins, e.g. a custom domain
+    officer_passcode: str = ""  # required to unlock /officer/*; empty => 503
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/cpgrams"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")

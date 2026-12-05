@@ -7,8 +7,10 @@ from app.db import engine
 from app.main import app
 from app.services import complaint_service
 from app.services.priority_engine import compute_live_priority
+from tests.conftest import TEST_OFFICER_PASSCODE
 
 client = TestClient(app)
+client.headers.update({"X-Officer-Passcode": TEST_OFFICER_PASSCODE})
 
 
 @pytest.fixture(autouse=True)

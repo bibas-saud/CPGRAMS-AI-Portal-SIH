@@ -2,6 +2,16 @@ import pytest
 
 from app.agent import sessions
 
+TEST_OFFICER_PASSCODE = "test-officer-passcode"
+
+
+@pytest.fixture(autouse=True)
+def _configure_officer_passcode(monkeypatch):
+    """Keep officer tests authenticated without relying on a developer .env."""
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "officer_passcode", TEST_OFFICER_PASSCODE)
+
 
 class FakeLLM:
     """Scripted LLMProvider: pops one scripted response per chat() call."""

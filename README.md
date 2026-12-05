@@ -143,7 +143,7 @@ URL-encode special characters in the password (`@` → `%40`).
 cd backend
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
-# copy .env.example to .env and fill in GROQ_API_KEY + DATABASE_URL
+# copy .env.example to .env and fill in GROQ_API_KEY, DATABASE_URL, OFFICER_PASSCODE
 .\.venv\Scripts\python -m alembic upgrade head
 .\.venv\Scripts\python -m app.scripts.seed_demo --purge   # optional demo data
 .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -184,6 +184,7 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
 |---|---|---|
 | `GROQ_API_KEY` | yes | Groq chat + Whisper access |
 | `DATABASE_URL` | yes | SQLAlchemy Postgres URL (add `?sslmode=disable` for local PGlite) |
+| `OFFICER_PASSCODE` | yes | Shared passcode for `/officer/*`; empty intentionally returns 503 |
 | `LLM_PROVIDER` | no | `groq` (default) |
 | `LLM_MODEL` | no | `openai/gpt-oss-20b` (recommended free tier) or `openai/gpt-oss-120b` |
 | `STT_PROVIDER` / `STT_MODEL` | no | `groq` / `whisper-large-v3` |
@@ -207,7 +208,8 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
    transcribes it ("I heard:" caption), the agent replies, and the browser speaks it.
 3. Tap **Track this complaint** on the success card (or open the **Track** tab)
    → see the status timeline, department, SLA and expected resolution date.
-4. **Officer Dashboard** → live stats and a queue sorted by live priority;
+4. **Officer Dashboard** → unlock with the `OFFICER_PASSCODE` configured for
+   the API → live stats and a queue sorted by live priority;
    search or filter by department/status; compare the new complaint with the
    seeded electricity cluster — priority rises as similar complaints pile up.
    The queue auto-refreshes every 60 seconds.
@@ -225,6 +227,7 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
 | `/chat/category` | POST | deterministic chip lock (no LLM) |
 | `/chat/audio` | POST | multipart `file` + `session_id` → STT → `{reply, stage, user_text, confirmation?, filed_complaint?}` |
 | `/complaints/{id}` | GET | citizen status: category names, status, SLA, due date, days waiting, timeline |
+| `/officer/auth` | GET | validates the `X-Officer-Passcode` header (`200`/`401`/`503`) |
 | `/officer/complaints` | GET | dashboard list, live-priority desc, `?department=` filter |
 | `/officer/departments` | GET | distinct departments for the filter |
 | `/officer/stats` | GET | totals by status, high-priority count, linked reports |
@@ -233,6 +236,10 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
 | `/officer/complaints/{id}/status` | PATCH | `filed → in_progress → resolved` only |
 | `/officer/complaints/{id}/link/confirm` | POST | accept a duplicate suggestion |
 | `/officer/complaints/{id}/link/reject` | POST | unlink a duplicate suggestion |
+
+> All `/officer/*` routes except the auth check are protected: send
+> `X-Officer-Passcode: <OFFICER_PASSCODE>`. Missing configuration returns `503`;
+> a missing/wrong header returns `401`.
 
 ## How the interesting parts work
 
@@ -294,6 +301,8 @@ Production smoke checks (run against the live Render URLs):
   `CRG-2026-75737`; the success card copied/tracked the ID.
 - Desktop and 390 px mobile layouts were checked for the landing page, chat,
   voice landing, tracking and officer dashboard/detail drawer.
+- Officer APIs return `401` without a passcode and `200` with it; the UI login,
+  wrong-passcode error, unlock and sign-out flows were exercised.
 
 ## Deploy to Render
 
@@ -308,7 +317,8 @@ The repo includes a [`render.yaml`](render.yaml) Blueprint that creates:
 
 1. Push this repo to GitHub.
 2. In Render: **New → Blueprint**, select the repo, and apply.
-3. When prompted, set `GROQ_API_KEY` (marked `sync: false`).
+3. When prompted, set `GROQ_API_KEY` and `OFFICER_PASSCODE` (both marked
+   `sync: false`).
 4. After the static site is live, if you renamed services, update
    `VITE_API_BASE` in `render.yaml` (or the service's environment) to the API
    URL and redeploy the static site.
@@ -344,12 +354,14 @@ If you prefer not to use the Blueprint:
 
 Set the API env vars from the table above plus `DATABASE_URL` from the Render
 database's internal connection string. Set `EMBEDDING_BACKEND=hash`,
-`LLM_MODEL=openai/gpt-oss-20b`, and `GROQ_API_KEY` on the API service.
+`LLM_MODEL=openai/gpt-oss-20b`, `GROQ_API_KEY`, and `OFFICER_PASSCODE` on the
+API service. The officer dashboard will refuse to open until the passcode is set.
 
 ## Known limitations (deliberate, demo-scoped)
 
-1. **No auth on `/officer/*`** — closed-room demo decision. A real deployment
-   needs officer login and audit trails.
+1. **Shared demo passcode** — `/officer/*` is protected by one passcode set via
+   `OFFICER_PASSCODE`. A real deployment needs individual officer identity (SSO)
+   and audit trails.
 2. **Sessions live in process memory** — run a single worker; a restart loses
    conversations that never filed. Filed complaints are durable.
 3. **Mic requires a secure context** — `localhost` is fine; demoing from a phone
@@ -365,9 +377,15 @@ database's internal connection string. Set `EMBEDDING_BACKEND=hash`,
 
 ## Security
 
-- `backend/.env` contains the Groq key and is gitignored — never commit it.
-- The Render Blueprint marks `GROQ_API_KEY` as `sync: false`, so it is entered in
-  the dashboard and not stored in Git.
+- `/officer/*` is closed by default: every route requires the
+  `X-Officer-Passcode` header, and an unset `OFFICER_PASSCODE` returns `503`
+  instead of exposing citizen data.
+- The passcode is compared with `hmac.compare_digest` and stored only in
+  `sessionStorage` by the frontend; the dashboard has an explicit sign-out.
+- `backend/.env` contains the Groq key and officer passcode and is gitignored —
+  never commit it.
+- The Render Blueprint marks `GROQ_API_KEY` and `OFFICER_PASSCODE` as
+  `sync: false`, so they are entered in the dashboard and not stored in Git.
 
 ## License
 

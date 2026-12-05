@@ -327,7 +327,34 @@
     "mark_resolved": { "en": "Mark resolved", "hi": "हल चिह्नित करें" },
     "already_resolved": { "en": "Already resolved", "hi": "पहले ही हल" },
     "close": { "en": "Close", "hi": "बंद करें" },
-    "priority_hint": { "en": "Live priority = base + waiting time + linked reports", "hi": "लाइव प्राथमिकता = आधार + प्रतीक्षा समय + जुड़ी रिपोर्टें" }
+    "priority_hint": { "en": "Live priority = base + waiting time + linked reports", "hi": "लाइव प्राथमिकता = आधार + प्रतीक्षा समय + जुड़ी रिपोर्टें" },
+    "secured": { "en": "Passcode protected", "hi": "पासकोड सुरक्षित" },
+    "login_title": { "en": "Officer access", "hi": "अधिकारी एक्सेस" },
+    "login_subtitle": {
+      "en": "Enter the officer passcode to open the grievance queue.",
+      "hi": "शिकायत सूची खोलने के लिए अधिकारी पासकोड दर्ज करें।"
+    },
+    "passcode": { "en": "Passcode", "hi": "पासकोड" },
+    "passcode_placeholder": { "en": "Enter officer passcode", "hi": "अधिकारी पासकोड दर्ज करें" },
+    "sign_in": { "en": "Unlock dashboard", "hi": "डैशबोर्ड खोलें" },
+    "signing_in": { "en": "Checking passcode…", "hi": "पासकोड जाँचा जा रहा है…" },
+    "login_required": { "en": "Enter the officer passcode.", "hi": "अधिकारी पासकोड दर्ज करें।" },
+    "login_invalid": { "en": "That passcode is incorrect. Try again.", "hi": "पासकोड गलत है। फिर प्रयास करें।" },
+    "login_session_expired": {
+      "en": "Your officer session expired. Please unlock again.",
+      "hi": "अधिकारी सेशन समाप्त हो गया। कृपया फिर से अनलॉक करें।"
+    },
+    "login_config": {
+      "en": "Officer access is not configured on the server. Set OFFICER_PASSCODE and redeploy.",
+      "hi": "सर्वर पर अधिकारी एक्सेस कॉन्फ़िगर नहीं है। OFFICER_PASSCODE सेट करके रीडिप्लॉय करें।"
+    },
+    "show": { "en": "Show", "hi": "दिखाएं" },
+    "hide": { "en": "Hide", "hi": "छिपाएं" },
+    "sign_out": { "en": "Sign out", "hi": "साइन आउट" },
+    "login_hint": {
+      "en": "This is a demo access gate. Share the passcode only with demo officers.",
+      "hi": "यह डेमो एक्सेस गेट है। पासकोड केवल डेमो अधिकारियों के साथ साझा करें।"
+    }
   },
   "status": {
     "filed": { "en": "Filed", "hi": "दर्ज" },

@@ -9,8 +9,11 @@ from app.main import app
 from app.models import Complaint
 from app.services import complaint_service
 from app.services.priority_engine import compute_live_priority
+from tests.conftest import TEST_OFFICER_PASSCODE
 
 client = TestClient(app)
+client.headers.update({"X-Officer-Passcode": TEST_OFFICER_PASSCODE})
+unauth_client = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
@@ -130,6 +133,37 @@ def test_status_patch_unknown_id_404():
 
 def test_detail_unknown_id_404():
     assert client.get("/officer/complaints/CRG-2026-00000").status_code == 404
+
+
+def test_officer_routes_require_passcode():
+    assert unauth_client.get("/officer/complaints").status_code == 401
+    assert unauth_client.get("/officer/stats").status_code == 401
+    assert unauth_client.get("/officer/departments").status_code == 401
+    wrong = {"X-Officer-Passcode": "wrong-passcode"}
+    assert unauth_client.get("/officer/complaints", headers=wrong).status_code == 401
+
+
+def test_officer_auth_check():
+    assert unauth_client.get("/officer/auth").status_code == 401
+    assert (
+        unauth_client.get("/officer/auth", headers={"X-Officer-Passcode": "nope"}).status_code
+        == 401
+    )
+    resp = unauth_client.get(
+        "/officer/auth", headers={"X-Officer-Passcode": TEST_OFFICER_PASSCODE}
+    )
+    assert resp.status_code == 200
+    assert resp.json() == {"ok": True}
+
+
+def test_officer_unconfigured_returns_503(monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "officer_passcode", "")
+    resp = unauth_client.get(
+        "/officer/complaints", headers={"X-Officer-Passcode": "anything"}
+    )
+    assert resp.status_code == 503
 
 
 def test_departments_endpoint():

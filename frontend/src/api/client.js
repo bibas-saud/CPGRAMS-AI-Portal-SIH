@@ -4,6 +4,62 @@ const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
 
 const client = axios.create({ baseURL: API_BASE, timeout: 90000 });
 
+const OFFICER_PASSCODE_KEY = "cpgrams_officer_passcode";
+
+export function getOfficerPasscode() {
+  try {
+    return sessionStorage.getItem(OFFICER_PASSCODE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setOfficerPasscode(passcode) {
+  try {
+    if (passcode) sessionStorage.setItem(OFFICER_PASSCODE_KEY, passcode);
+    else sessionStorage.removeItem(OFFICER_PASSCODE_KEY);
+  } catch {
+    // In-memory login still works for this render if storage is unavailable.
+  }
+}
+
+client.interceptors.request.use((config) => {
+  const url = typeof config.url === "string" ? config.url : "";
+  if (!url.startsWith("/officer/")) return config;
+  const stored = getOfficerPasscode();
+  if (!stored) return config;
+  const headers = config.headers || {};
+  const alreadySet =
+    headers["X-Officer-Passcode"] ||
+    headers["x-officer-passcode"] ||
+    (typeof headers.get === "function" && headers.get("X-Officer-Passcode"));
+  if (!alreadySet) {
+    if (typeof headers.set === "function") headers.set("X-Officer-Passcode", stored);
+    else headers["X-Officer-Passcode"] = stored;
+    config.headers = headers;
+  }
+  return config;
+});
+
+client.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url = typeof error.config?.url === "string" ? error.config.url : "";
+    if (error.response?.status === 401 && url.startsWith("/officer/")) {
+      setOfficerPasscode("");
+    }
+    return Promise.reject(error);
+  }
+);
+
+// Validate a passcode before storing it. 200 = unlocked, 401 = wrong, 503 = unset.
+export async function officerAuth(passcode) {
+  const { data } = await client.get("/officer/auth", {
+    headers: { "X-Officer-Passcode": passcode },
+  });
+  return data;
+}
+
 // Wake a sleeping free-tier backend while the user reads the landing page.
 export async function warmUp() {
   try {

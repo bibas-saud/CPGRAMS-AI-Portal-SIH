@@ -5,13 +5,21 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.auth import require_officer
 from app.db import get_db
 from app.knowledge import loader
 from app.models import Complaint
 from app.services.priority_engine import compute_live_priority
 
-# No auth on /officer/* — deliberate for the closed-room hackathon demo (Section 9).
-router = APIRouter(prefix="/officer")
+# Every officer route is protected by the shared passcode. The auth check itself
+# lives on a separate router so the frontend can distinguish 401 from 503.
+auth_router = APIRouter(prefix="/officer")
+router = APIRouter(prefix="/officer", dependencies=[Depends(require_officer)])
+
+
+@auth_router.get("/auth")
+def check_officer_auth(_: None = Depends(require_officer)):
+    return {"ok": True}
 
 STATUS_ORDER = {"filed": 0, "in_progress": 1, "resolved": 2}
 

@@ -25,6 +25,7 @@ app.add_middleware(
 
 app.include_router(chat.router)
 app.include_router(complaints.router)
+app.include_router(officer.auth_router)
 app.include_router(officer.router)
 
 
