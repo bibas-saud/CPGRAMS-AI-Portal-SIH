@@ -336,7 +336,7 @@ export default function Chat({ onTrack, onNavigate }) {
         </div>
       </div>
 
-      {!done && (
+      {!done && session && (
         <div className="shrink-0 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="mx-auto max-w-3xl">
             <form
@@ -353,7 +353,7 @@ export default function Chat({ onTrack, onNavigate }) {
                   onChange={(event) => setInput(event.target.value)}
                   placeholder={strings.input_placeholder[lang]}
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-12 text-sm outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-                  disabled={busy}
+                  disabled={busy || !session}
                   maxLength={2000}
                 />
                 <span className="pointer-events-none absolute bottom-1.5 right-3 hidden text-[9px] text-slate-400 sm:block">
@@ -362,7 +362,7 @@ export default function Chat({ onTrack, onNavigate }) {
               </div>
               <button
                 type="submit"
-                disabled={busy || !input.trim()}
+                disabled={busy || !session || !input.trim()}
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="send" className="h-4 w-4" />
