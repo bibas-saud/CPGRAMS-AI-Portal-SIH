@@ -8,7 +8,9 @@ class Settings(BaseSettings):
     stt_provider: str = "groq"
     stt_model: str = "whisper-large-v3"
     embedding_model: str = "all-MiniLM-L6-v2"
+    embedding_backend: str = "auto"  # auto | hash (hash skips PyTorch)
     supported_languages: str = "en,hi"
+    cors_origins: str = ""  # extra comma-separated origins, e.g. a custom domain
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/cpgrams"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")

@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .env
 .pytest_cache/
+.pgdata/
+.pgbin/
+pglite/node_modules/
+pglite/data/
+*.log

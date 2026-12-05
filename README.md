@@ -1,101 +1,201 @@
 # CPGRAMS AI Portal
 
-An AI-assisted re-imagining of India's CPGRAMS public-grievance portal (pgportal.gov.in).
-Citizens report grievances by **text chat** or a **simulated voice call** (browser mic, no
-telephony), in **English or Hindi**. The agent classifies the complaint, asks targeted
-follow-up questions, files it to the right department — and a live **priority engine**
-(elevated by time and by duplicate/related reports) surfaces the pile-ups on an officer
-dashboard.
+An AI-assisted re-imagining of India's CPGRAMS public-grievance portal
+(pgportal.gov.in). Citizens report grievances by **text chat** or a **simulated
+voice call** (browser mic, no telephony), in **English or Hindi**. The agent
+classifies the complaint, asks targeted follow-up questions, files it to the
+right department — and a live **priority engine** (elevated by time and by
+duplicate/related reports) surfaces the pile-ups on an officer dashboard.
 
-Hackathon build — spec in [`AGENT.md`](AGENT.md).
+Hackathon build — original product spec in [`AGENT.md`](AGENT.md).
 
-## Stack
+## Live deployment
+
+> Fill these in after deploying with `render.yaml`:
+>
+> - App: `https://<your-static-site>.onrender.com`
+> - API: `https://<your-api>.onrender.com`
+> - Health: `https://<your-api>.onrender.com/health`
+
+## Features
+
+- **Bilingual intake** — explicit English/हिंदी toggle; the agent understands
+  Hinglish but replies only in the selected language.
+- **Structured conversation** — category/subcategory detection, per-category
+  follow-up questions, deterministic category chips when classification is
+  ambiguous, and a read-back confirmation before filing.
+- **Voice mode** — browser `MediaRecorder` → Whisper STT → the exact same
+  orchestrator used by text chat; replies are spoken with browser TTS.
+- **Smart routing** — every category maps to a department and an SLA.
+- **Duplicate/related detection** — English-normalized summaries are embedded
+  and searched with a category + area metadata filter; related complaints are
+  linked to a canonical primary and flagged for officer review, never merged.
+- **Live priority engine** — `base_priority` is frozen at filing;
+  `live_priority = base + time waiting (capped) + linked duplicates (capped)`,
+  recomputed on every dashboard read.
+- **Officer dashboard** — priority-sorted table, department filter, full
+  transcript, collected fields, AI summary, linked complaints, and forward-only
+  status updates (`filed → in_progress → resolved`).
+
+## Architecture
+
+```text
+┌─────────────────────┐        ┌──────────────────────────────────────┐
+│   React Frontend    │        │              FastAPI Backend         │
+│                     │        │                                      │
+│  Chat UI  ──────────┼───────▶│ /chat/session  /chat/message         │
+│  Call UI (mic)  ────┼───────▶│ /chat/audio → STT → same orchestrator│
+│  Officer Dashboard ◀┼────────│ /officer/complaints                  │
+└─────────────────────┘        │                                      │
+                               │  Conversation agent (state machine)  │
+                               │  Priority engine + duplicate finder  │
+                               │  Providers: Groq LLM/STT (pluggable) │
+                               └───────────────┬──────────────────────┘
+                                               │
+                                    ┌──────────▼──────────┐
+                                    │ Postgres + pgvector │
+                                    └─────────────────────┘
+```
+
+## Tech stack
 
 | Layer | Tech |
 |---|---|
-| Backend | Python · FastAPI · SQLAlchemy 2 · Pydantic v2 · Alembic |
-| Database | Supabase Postgres 17 + **pgvector** (one DB for relational + vector data) |
-| LLM / STT | Groq (`openai/gpt-oss-120b` chat+tools, `whisper-large-v3` STT) behind a provider-abstraction layer |
-| Embeddings | Local `sentence-transformers` (`all-MiniLM-L6-v2`, 384-dim, offline) |
+| Backend | Python 3.13 · FastAPI · SQLAlchemy 2.0 · Pydantic v2 · Alembic |
+| Database | Postgres + **pgvector** (Supabase, Render Postgres, or the bundled local PGlite server) |
+| LLM / STT | Groq (`openai/gpt-oss-20b` or `gpt-oss-120b`, `whisper-large-v3`) behind a provider abstraction |
+| Embeddings | Local `sentence-transformers` (`all-MiniLM-L6-v2`) with a stdlib hashing fallback for lean deployments |
 | TTS | Browser `SpeechSynthesis` (client-side, zero cost) |
-| Frontend | React 19 (Vite) + Tailwind CSS v4 + axios |
+| Frontend | React 19 (Vite) · Tailwind CSS v4 · axios |
 
-Swapping LLM/STT providers later = change `LLM_PROVIDER`/`LLM_MODEL` env vars + add one
-adapter file in `backend/app/providers/`. Nothing else imports the Groq SDK.
+## Repository layout
 
-## Project layout
-
-```
+```text
 backend/
   app/
     main.py, config.py, db.py
-    knowledge/        # categories, targeted questions, dept map, priority rules (JSON, built FIRST)
+    knowledge/        # categories, questions, department map, priority rules (JSON)
     agent/            # orchestrator state machine, prompts, session store, schemas
     providers/        # LLMProvider/STTProvider ABCs + Groq adapters + factory
-    services/         # complaint filing, summarizer, duplicate detector, priority engine, embeddings
+    services/         # filing, summarizer, duplicate detector, priority engine, embeddings
     routers/          # /chat/*, /complaints/{id}, /officer/*
     scripts/seed_demo.py
   alembic/            # migrations (complaints table + pgvector)
+  pglite/             # optional local Postgres + pgvector over the wire protocol
+  requirements.txt    # full local install (includes sentence-transformers)
+  requirements-render.txt  # lean deploy install (hashing embeddings, no PyTorch)
+  render-start.sh     # migrate → seed once → uvicorn
 frontend/
   src/
     api/client.js
     i18n/strings.json # bilingual static strings (never round-tripped through the LLM)
     pages/            # Chat.jsx · Call.jsx · OfficerDashboard.jsx
+render.yaml           # Render Blueprint (Postgres + API + static site)
 ```
 
-## Quick start
+## Quick start (local)
 
-Prereqs: Python 3.13, Node 22, a Supabase project (pgvector is pre-packaged there), a Groq API key.
+Prerequisites: Python 3.13, Node 22+, and one of:
+- a Postgres database with pgvector (Supabase/Render/self-hosted), or
+- the bundled `backend/pglite` server (no Docker/Postgres install needed).
 
-1. **Backend config** — `backend/.env` (copy from `.env.example`):
+### 1. Database
 
+**Option A — bundled PGlite (easiest):**
+
+```powershell
+cd backend/pglite
+npm install
+npm start
+# listens on 127.0.0.1:5432, data in backend/pglite/data
 ```
-LLM_PROVIDER=groq
-LLM_MODEL=openai/gpt-oss-120b
-GROQ_API_KEY=gsk_...
-STT_PROVIDER=groq
-STT_MODEL=whisper-large-v3
-EMBEDDING_MODEL=all-MiniLM-L6-v2
-DATABASE_URL=postgresql+psycopg2://postgres.<ref>:<db-password>@db.<ref>.supabase.co:5432/postgres?sslmode=require
-```
-   URL-encode special chars in the password (`@` → `%40`).
 
-2. **Backend**:
+Use `DATABASE_URL=postgresql+psycopg2://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable`.
+
+**Option B — Supabase/Render Postgres:**
+
+Create a database with the `vector` extension available, then use its
+connection string, e.g.:
+
+```text
+DATABASE_URL=postgresql+psycopg2://postgres.<ref>:<password>@db.<ref>.supabase.co:5432/postgres?sslmode=require
 ```
+
+URL-encode special characters in the password (`@` → `%40`).
+
+### 2. Backend
+
+```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\alembic upgrade head
-.venv\Scripts\python -m app.scripts.seed_demo --purge   # optional: demo dashboard data
-.venv\Scripts\python -m uvicorn app.main:app            # default single worker (in-memory sessions!)
+.\.venv\Scripts\pip install -r requirements.txt
+# copy .env.example to .env and fill in GROQ_API_KEY + DATABASE_URL
+.\.venv\Scripts\python -m alembic upgrade head
+.\.venv\Scripts\python -m app.scripts.seed_demo --purge   # optional demo data
+.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-3. **Frontend**:
+On Windows with Smart App Control, use `python -m alembic` / `python -m uvicorn`
+because generated `.exe` shims may be blocked.
+
+The first local embedding use downloads `all-MiniLM-L6-v2` (≈90 MB). Warm it up
+before a demo:
+
+```powershell
+$env:HF_HUB_OFFLINE="0"
+.\.venv\Scripts\python -c "from app.services.embeddings import embed_text; embed_text('warmup')"
 ```
+
+### 3. Frontend
+
+```powershell
 cd frontend
 npm install
-npm run dev        # http://localhost:5173
+npm run dev
+# http://localhost:5173
 ```
 
-4. **One-time embedding warm-up** (already done in this repo's setup; first load takes
-   a few minutes on cold start — do it *before* the demo, not during):
-```
-backend\.venv\Scripts\python -c "from app.services.embeddings import embed_text; embed_text('warmup')"
+If port 8000/5173 is busy, run the API on another port and create
+`frontend/.env.local`:
+
+```text
+VITE_API_BASE=http://127.0.0.1:8001
 ```
 
-## The 5-step demo script
+and start Vite with `npm run dev -- --port 5174 --strictPort`.
 
-1. **Chat tab → हिंदी** → type
+## Environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | yes | Groq chat + Whisper access |
+| `DATABASE_URL` | yes | SQLAlchemy Postgres URL (add `?sslmode=disable` for local PGlite) |
+| `LLM_PROVIDER` | no | `groq` (default) |
+| `LLM_MODEL` | no | `openai/gpt-oss-20b` (recommended free tier) or `openai/gpt-oss-120b` |
+| `STT_PROVIDER` / `STT_MODEL` | no | `groq` / `whisper-large-v3` |
+| `EMBEDDING_MODEL` | no | `all-MiniLM-L6-v2` |
+| `EMBEDDING_BACKEND` | no | `auto` (sentence-transformers) or `hash` (stdlib-only, Render free tier) |
+| `SUPPORTED_LANGUAGES` | no | `en,hi` |
+| `CORS_ORIGINS` | no | Extra comma-separated allowed origins (Render subdomains are allowed automatically) |
+
+> **Groq free tier:** `gpt-oss-120b` is capped at 200k tokens/day. When exhausted
+> the app degrades to a retryable "technical problem" message; `gpt-oss-20b` is
+> a reliable drop-in for longer demos.
+
+## Demo script
+
+1. **Chat → हिंदी** → type
    *"मेरे इलाके में कल रात से बिजली गुल है, मैं एमजी रोड सेक्टर 4 में रहता हूँ"*
-   → agent locks `electricity / power_outage`, gathers missing fields, reads back a Hindi
-   summary → tap **हाँ, यह शिकायत दर्ज करें** → real `CRG-2026-XXXXX` + department + SLA.
-2. **Call tab → English** → press-and-hold mic, speak the same complaint aloud →
-   Whisper transcribes it ("I heard:" caption), agent replies and the browser speaks it.
-3. **Officer Dashboard** → table sorted by live priority; point at the new complaint plus
-   the seeded `electricity` cluster (10d waiting, **dup 2**) — priority visibly rises when
-   similar complaints pile up.
-4. Click a row → full transcript (citizen's own words, even Hindi), collected fields,
-   AI summary in English, linked complaints, "possibly related — review" badge.
+   → agent locks `electricity / power_outage`, gathers missing fields, reads back
+   a Hindi summary → tap **हाँ, यह शिकायत दर्ज करें** → real `CRG-YYYY-XXXXX` +
+   department + SLA.
+2. **Call tab → English** → hold the mic, speak the same complaint → Whisper
+   transcribes it ("I heard:" caption), the agent replies, and the browser speaks it.
+3. **Officer Dashboard** → table sorted by live priority; compare the new
+   complaint with the seeded electricity cluster (10 days waiting, duplicate
+   reports) — priority rises as similar complaints pile up.
+4. Click a row → full transcript, collected fields, AI summary in English,
+   linked complaints, and the "possibly related — review" badge.
 5. Status flow: `filed → in_progress → resolved` (forward-only).
 
 ## API
@@ -112,50 +212,123 @@ backend\.venv\Scripts\python -c "from app.services.embeddings import embed_text;
 | `/officer/complaints/{id}` | GET | detail: transcript, fields, summary, links |
 | `/officer/complaints/{id}/linked` | GET | linked complaint briefs |
 | `/officer/complaints/{id}/status` | PATCH | `filed → in_progress → resolved` only |
+| `/officer/complaints/{id}/link/confirm` | POST | accept a duplicate suggestion |
+| `/officer/complaints/{id}/link/reject` | POST | unlink a duplicate suggestion |
 
 ## How the interesting parts work
 
-- **Knowledge documents, not RAG** — the 10 categories, per-category question sets,
-  department map and priority rules are finite JSON the LLM sees in its system prompt;
-  category/subcategory ids from function calls are validated server-side against the JSON
-  (the model can never invent one). After 2 failed clarifying rounds the UI escalates to
-  10 clickable category chips — a deterministic, LLM-free escape hatch.
-- **Language is a toggle, not a guess** — the session language is set server-side up
-  front; every LLM turn is instructed to *understand* Hinglish but *reply only* in the
-  selected language. Whisper gets the explicit `language` param instead of auto-detect.
-- **English-normalized summaries only for embeddings** — a Hindi complaint becomes
-  `"Power outage, MG Road Sector 4, Pune"` before embedding, so EN and HI complaints about
-  the same issue cluster together. The original transcript is stored untouched as the
-  record of truth; the officer always sees it labelled as AI-generated summary vs citizen's words.
-- **Duplicate detection** — metadata filter (category + normalized `pincode_or_area`)
-  *before* the pgvector cosine search; top match within 0.15 distance links the new
-  complaint to a **canonical primary** (only the primary's `linked_count` grows, so a
-  3-complaint chain can't double-count). Nothing is ever merged — officers review.
-- **Priority engine** — `base_priority` (category weight + keyword severity, scanning both
-  EN and HI keyword lists) is frozen at filing; `live_priority` = base + time-decay
-  (capped) + duplicate boost (capped), recomputed on every dashboard read. No cron.
+- **Knowledge documents, not RAG** — the 10 categories, per-category question
+  sets, department map and priority rules are finite JSON in the system prompt;
+  category/subcategory IDs from function calls are validated server-side. After
+  two failed clarifying rounds the UI offers 10 clickable category chips — a
+  deterministic, LLM-free escape hatch.
+- **Language is a toggle, not a guess** — the session language is set server-side;
+  every LLM turn understands Hinglish but replies only in the selected language.
+  Whisper receives the explicit `language` parameter.
+- **English-normalized summaries for embeddings** — a Hindi complaint becomes
+  `"Power outage, MG Road Sector 4, Pune"` before embedding, so English and Hindi
+  reports cluster together. The original transcript is stored untouched; the
+  officer sees it labelled as an AI-generated summary vs. the citizen's words.
+- **Duplicate detection** — metadata filter (category + normalized area/pincode)
+  before the pgvector cosine search; top match within threshold links the new
+  complaint to a canonical primary. Only the primary's `linked_count` grows, so a
+  chain cannot double-count. Nothing is merged — officers confirm or reject.
+- **Priority engine** — category weight + keyword severity (scans both English
+  and Hindi keyword lists) is frozen at filing; time and duplicate boosts are
+  added at read time. No cron.
+
+## Testing
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m pytest tests -v --ignore=tests/test_chat_live.py --ignore=tests/test_filing_live.py --ignore=tests/test_providers_live.py
+```
+
+Live-provider suites (`test_providers_live.py`, `test_chat_live.py`,
+`test_filing_live.py`) need a real `GROQ_API_KEY`.
+
+Frontend:
+
+```powershell
+cd frontend
+npm run lint
+npm run build
+```
+
+## Deploy to Render
+
+The repo includes a [`render.yaml`](render.yaml) Blueprint that creates:
+
+1. a **Render Postgres** database (free, Singapore, pgvector is available),
+2. a **Python web service** for the API (`backend/`, `requirements-render.txt`,
+   `render-start.sh`),
+3. a **static site** for the React app (`frontend/`, `npm ci && npm run build`).
+
+### Blueprint flow
+
+1. Push this repo to GitHub.
+2. In Render: **New → Blueprint**, select the repo, and apply.
+3. When prompted, set `GROQ_API_KEY` (marked `sync: false`).
+4. After the static site is live, if you renamed services, update
+   `VITE_API_BASE` in `render.yaml` (or the service's environment) to the API
+   URL and redeploy the static site.
+
+### What the deploy does
+
+- `pip install -r requirements-render.txt` — no PyTorch/sentence-transformers,
+  so the API fits in the 512 MB free instance.
+- `bash render-start.sh`:
+  - `alembic upgrade head` (creates the `vector` extension and `complaints` table),
+  - `seed_demo --if-empty` (15 demo complaints on first boot only),
+  - `uvicorn` bound to Render's `$PORT`.
+- The frontend is built with `VITE_API_BASE=https://<api>.onrender.com`.
+- CORS allows `*.onrender.com` plus localhost automatically.
+
+### Free-tier caveats
+
+- The API **spins down after 15 minutes** idle; the first request after that
+  takes about a minute to wake it.
+- A free Render Postgres **expires 30 days** after creation (upgrade to keep it).
+- In-memory chat sessions are lost when the API restarts; filed complaints are
+  durable in Postgres.
+
+### Manual Render setup
+
+If you prefer not to use the Blueprint:
+
+| Resource | Setting |
+|---|---|
+| Postgres | Free / Singapore, then `CREATE EXTENSION vector;` |
+| API web service | Python, root `backend`, build `pip install -r requirements-render.txt`, start `bash render-start.sh`, health `/health` |
+| Static site | root `frontend`, build `npm ci && npm run build`, publish `dist`, rewrite `/* → /index.html` |
+
+Set the API env vars from the table above plus `DATABASE_URL` from the Render
+database's internal connection string. Set `EMBEDDING_BACKEND=hash`,
+`LLM_MODEL=openai/gpt-oss-20b`, and `GROQ_API_KEY` on the API service.
 
 ## Known limitations (deliberate, demo-scoped)
 
-1. **No auth on `/officer/*`** — closed-room demo decision; a real deployment needs an
-   officer login and audit trails.
-2. **Sessions live in process memory** — run uvicorn with the default single worker
-   (don't pass `--workers`). A backend restart loses conversations that never filed;
-   filed complaints are durable in Postgres.
-3. **Mic requires a secure context** — `localhost` is fine; demoing from a phone needs
-   `https` (e.g. `vite --host` behind a tunnel).
-4. **Hindi TTS** — if no `hi-IN` voice is installed, Hindi replies are read with the
-   default voice (mispronounced, not broken). Install an Hindi voice on the demo machine
-   beforehand for best results.
-5. **Duplicate threshold (0.15 cosine distance)** is a starting value — tune with real data.
-6. First embedding-model load is slow on Windows (AV scanning); warm up before demoing.
-7. Status transitions are forward-only; there's no reopen/withdraw flow.
+1. **No auth on `/officer/*`** — closed-room demo decision. A real deployment
+   needs officer login and audit trails.
+2. **Sessions live in process memory** — run a single worker; a restart loses
+   conversations that never filed. Filed complaints are durable.
+3. **Mic requires a secure context** — `localhost` is fine; demoing from a phone
+   needs HTTPS (Render provides it).
+4. **Hindi TTS** depends on an installed `hi-IN` voice; otherwise the default
+   voice mispronounces but still reads the reply.
+5. **Duplicate threshold (0.15 cosine distance)** is a starting value; tune with
+   real data.
+6. **Hashing embedding fallback** is a deployment compromise for 512 MB hosts;
+   use `EMBEDDING_BACKEND=auto` with sentence-transformers for better semantic
+   matching.
+7. **Status transitions are forward-only**; there is no reopen/withdraw flow.
 
-## Tests
+## Security
 
-```
-cd backend
-.venv\Scripts\python -m pytest tests -v        # unit + live-DB integration (Supabase)
-# live-provider suites (need GROQ_API_KEY): tests/test_providers_live.py, test_chat_live.py, test_filing_live.py
-```
-Frontend: `npm run lint` (oxlint) + `npm run build`.
+- `backend/.env` contains the Groq key and is gitignored — never commit it.
+- The Render Blueprint marks `GROQ_API_KEY` as `sync: false`, so it is entered in
+  the dashboard and not stored in Git.
+
+## License
+
+Hackathon project — no license file is included. Add one before redistributing.

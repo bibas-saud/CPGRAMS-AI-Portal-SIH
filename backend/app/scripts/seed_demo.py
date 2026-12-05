@@ -3,6 +3,7 @@
 Usage:
     python -m app.scripts.seed_demo            # add demo rows (idempotent-ish)
     python -m app.scripts.seed_demo --purge    # wipe ALL complaints first, then seed
+    python -m app.scripts.seed_demo --if-empty # seed only when the table is empty
 
 No LLM calls: summaries/pincodes are pre-written, embeddings run locally.
 """
@@ -158,7 +159,14 @@ def seed(reset: bool = False, make_id=None) -> list[str]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Seed demo complaints")
     parser.add_argument("--purge", action="store_true", help="delete ALL complaints before seeding")
+    parser.add_argument("--if-empty", action="store_true", help="skip seeding when complaints already exist")
     args = parser.parse_args()
+
+    if args.if_empty:
+        with SessionLocal() as db:
+            if db.query(Complaint).count() > 0:
+                print("complaints already present; skipping seed")
+                raise SystemExit(0)
 
     ids = seed(reset=args.purge)
     print(f"seeded {len(ids)} complaints")

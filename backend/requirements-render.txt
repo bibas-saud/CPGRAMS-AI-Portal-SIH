@@ -1,0 +1,14 @@
+# Lean production dependencies for Render's free/512MB web service.
+# Embeddings use the stdlib hashing backend (EMBEDDING_BACKEND=hash), so
+# sentence-transformers/torch/pyttsx3/pytest stay out of the deploy image.
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0,<2.1
+psycopg2-binary
+alembic
+pgvector
+pydantic
+pydantic-settings
+python-multipart
+httpx
+openai

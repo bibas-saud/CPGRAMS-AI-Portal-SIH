@@ -1,6 +1,6 @@
 fastapi
 uvicorn[standard]
-sqlalchemy
+sqlalchemy>=2.0,<2.1  # 2.1's compiled modules are blocked by Windows Smart App Control
 psycopg2-binary
 alembic
 pgvector
