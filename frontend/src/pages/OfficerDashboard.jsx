@@ -109,6 +109,15 @@ export default function OfficerDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Keep the priority queue live without a manual refresh.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!selected) load();
+    }, 60_000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, deptFilter]);
+
   useEffect(() => {
     if (!selected) return undefined;
     const previousOverflow = document.body.style.overflow;

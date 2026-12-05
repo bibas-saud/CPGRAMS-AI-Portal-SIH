@@ -205,12 +205,15 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
    department + SLA.
 2. **Call tab → English** → hold the mic, speak the same complaint → Whisper
    transcribes it ("I heard:" caption), the agent replies, and the browser speaks it.
-3. **Officer Dashboard** → table sorted by live priority; compare the new
-   complaint with the seeded electricity cluster (10 days waiting, duplicate
-   reports) — priority rises as similar complaints pile up.
-4. Click a row → full transcript, collected fields, AI summary in English,
-   linked complaints, and the "possibly related — review" badge.
-5. Status flow: `filed → in_progress → resolved` (forward-only).
+3. Tap **Track this complaint** on the success card (or open the **Track** tab)
+   → see the status timeline, department, SLA and expected resolution date.
+4. **Officer Dashboard** → live stats and a queue sorted by live priority;
+   search or filter by department/status; compare the new complaint with the
+   seeded electricity cluster — priority rises as similar complaints pile up.
+   The queue auto-refreshes every 60 seconds.
+5. Click a row/card → full transcript, labeled collected fields, AI summary in
+   English, linked complaints, and the "possibly related — review" badge.
+6. Status flow: `filed → in_progress → resolved` (forward-only).
 
 ## API
 
@@ -270,6 +273,15 @@ cd frontend
 npm run lint
 npm run build
 ```
+
+Production smoke checks (run against the live Render URLs):
+
+- API health `200`, dashboard stats and department endpoints return data.
+- Citizen status lookup returns category names, SLA, due date and a 3-step timeline.
+- English chat produced a structured confirmation card and filed a real
+  `CRG-2026-75737`; the success card copied/tracked the ID.
+- Desktop and 390 px mobile layouts were checked for the landing page, chat,
+  voice landing, tracking and officer dashboard/detail drawer.
 
 ## Deploy to Render
 

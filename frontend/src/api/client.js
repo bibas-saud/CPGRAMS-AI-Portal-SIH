@@ -4,6 +4,15 @@ const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
 
 const client = axios.create({ baseURL: API_BASE, timeout: 90000 });
 
+// Wake a sleeping free-tier backend while the user reads the landing page.
+export async function warmUp() {
+  try {
+    await client.get("/health", { timeout: 60000 });
+  } catch {
+    // A failed warm-up should never affect the UI.
+  }
+}
+
 export async function createSession(language) {
   const { data } = await client.post("/chat/session", { language });
   return data; // {session_id, stage}

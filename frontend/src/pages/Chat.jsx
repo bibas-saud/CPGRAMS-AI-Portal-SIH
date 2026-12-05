@@ -108,6 +108,29 @@ export default function Chat({ onTrack, onNavigate }) {
     setStage(data.stage);
   }
 
+  function handleRequestError(error) {
+    if (error?.response?.status === 404) {
+      setSession(null);
+      setMessages((current) => [
+        ...current,
+        {
+          role: "assistant",
+          kind: "expired",
+          text: strings.chat.session_expired[lang],
+        },
+      ]);
+    } else {
+      setMessages((current) => [
+        ...current,
+        {
+          role: "assistant",
+          kind: "error",
+          text: strings.network_error[lang],
+        },
+      ]);
+    }
+  }
+
   async function submit(text) {
     const clean = text.trim();
     if (!clean || busy || !session || stage === "DONE") return;
@@ -118,15 +141,8 @@ export default function Chat({ onTrack, onNavigate }) {
     try {
       const data = await sendMessage(session.session_id, clean);
       appendAssistant(data);
-    } catch {
-      setMessages((current) => [
-        ...current,
-        {
-          role: "assistant",
-          kind: "error",
-          text: strings.network_error[lang],
-        },
-      ]);
+    } catch (error) {
+      handleRequestError(error);
     } finally {
       setBusy(false);
     }
@@ -139,15 +155,8 @@ export default function Chat({ onTrack, onNavigate }) {
     try {
       const data = await lockCategory(session.session_id, categoryId);
       appendAssistant(data);
-    } catch {
-      setMessages((current) => [
-        ...current,
-        {
-          role: "assistant",
-          kind: "error",
-          text: strings.network_error[lang],
-        },
-      ]);
+    } catch (error) {
+      handleRequestError(error);
     } finally {
       setBusy(false);
     }
@@ -410,6 +419,27 @@ function ChatMessage({
         copied={copied}
         onCopy={onCopy}
       />
+    );
+  }
+
+  if (message.kind === "expired") {
+    return (
+      <div className="ml-0 max-w-xl animate-fade-up rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:ml-10">
+        <div className="flex items-start gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+            <Icon name="alert" className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="text-sm font-medium text-amber-900">{message.text}</p>
+            <button
+              onClick={onNew}
+              className="mt-3 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
+            >
+              {strings.common.new_complaint[lang]}
+            </button>
+          </div>
+        </div>
+      </div>
     );
   }
 

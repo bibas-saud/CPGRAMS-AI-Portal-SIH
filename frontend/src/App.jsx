@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { warmUp } from "./api/client";
 import Call from "./pages/Call";
 import Chat from "./pages/Chat";
 import OfficerDashboard from "./pages/OfficerDashboard";
@@ -16,6 +17,10 @@ const TABS = [
 export default function App() {
   const [page, setPage] = useState("chat");
   const [trackId, setTrackId] = useState("");
+
+  useEffect(() => {
+    warmUp();
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });

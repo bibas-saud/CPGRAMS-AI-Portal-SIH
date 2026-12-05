@@ -226,6 +226,10 @@
       "en": "We couldn't start a session. The service may still be waking up.",
       "hi": "सेशन शुरू नहीं हो सका। सेवा अभी शुरू हो रही हो सकती है।"
     },
+    "session_expired": {
+      "en": "This chat session expired because the server restarted. Start a new complaint to continue.",
+      "hi": "सर्वर रीस्टार्ट होने के कारण यह चैट सेशन समाप्त हो गया। जारी रखने के लिए नई शिकायत शुरू करें।"
+    },
     "connect": { "en": "Connecting to your grievance assistant", "hi": "आपके शिकायत सहायक से जुड़ रहे हैं" }
   },
   "track": {
