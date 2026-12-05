@@ -11,11 +11,14 @@ Hackathon build — original product spec in [`AGENT.md`](AGENT.md).
 
 ## Live deployment
 
-> Fill these in after deploying with `render.yaml`:
->
-> - App: `https://<your-static-site>.onrender.com`
-> - API: `https://<your-api>.onrender.com`
-> - Health: `https://<your-api>.onrender.com/health`
+Deployed on Render from this repo (Blueprint: `render.yaml`):
+
+- **App:** https://cpgrams-ai-portal-bibas.onrender.com
+- **API:** https://cpgrams-ai-api-bibas.onrender.com
+- **Health:** https://cpgrams-ai-api-bibas.onrender.com/health
+
+> The API is on Render's free plan, so it spins down after 15 minutes of
+> inactivity. The first request after that can take about a minute to wake up.
 
 ## Features
 
