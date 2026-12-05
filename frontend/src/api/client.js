@@ -122,6 +122,11 @@ export async function officerStats() {
   return data;
 }
 
+export async function officerExport() {
+  const { data } = await client.get("/officer/export", { timeout: 120000 });
+  return data;
+}
+
 export async function officerDetail(id) {
   const { data } = await client.get(`/officer/complaints/${id}`);
   return data;

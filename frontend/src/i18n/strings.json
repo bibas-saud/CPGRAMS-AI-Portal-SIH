@@ -351,6 +351,16 @@
     "show": { "en": "Show", "hi": "दिखाएं" },
     "hide": { "en": "Hide", "hi": "छिपाएं" },
     "sign_out": { "en": "Sign out", "hi": "साइन आउट" },
+    "export": { "en": "Export JSON", "hi": "JSON निर्यात" },
+    "exporting": { "en": "Exporting…", "hi": "निर्यात हो रहा है…" },
+    "export_hint": {
+      "en": "Download a full JSON backup before the free database expires.",
+      "hi": "मुफ़्त डेटाबेस समाप्त होने से पहले पूरा JSON बैकअप डाउनलोड करें।"
+    },
+    "export_error": {
+      "en": "Couldn't export the backup. Try again.",
+      "hi": "बैकअप निर्यात नहीं हो सका। फिर प्रयास करें।"
+    },
     "login_hint": {
       "en": "This is a demo access gate. Share the passcode only with demo officers.",
       "hi": "यह डेमो एक्सेस गेट है। पासकोड केवल डेमो अधिकारियों के साथ साझा करें।"

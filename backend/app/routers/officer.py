@@ -9,6 +9,7 @@ from app.auth import require_officer
 from app.db import get_db
 from app.knowledge import loader
 from app.models import Complaint
+from app.services import backup
 from app.services.priority_engine import compute_live_priority
 
 # Every officer route is protected by the shared passcode. The auth check itself
@@ -93,6 +94,17 @@ class OfficerStats(BaseModel):
     resolved: int
     high_priority: int
     linked: int
+
+
+@router.get("/export")
+def export_complaints(db: Session = Depends(get_db)):
+    """Download all complaints (including embeddings) for backup/migration.
+
+    Useful before the free Render Postgres 30-day expiry. Restore with
+    `python -m app.scripts.backup import <file>`.
+    """
+    rows = db.query(Complaint).order_by(Complaint.created_at).all()
+    return backup.export_payload(rows)
 
 
 @router.get("/departments", response_model=list[str])

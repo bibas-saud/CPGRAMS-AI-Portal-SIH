@@ -166,6 +166,24 @@ def test_officer_unconfigured_returns_503(monkeypatch):
     assert resp.status_code == 503
 
 
+def test_officer_export_requires_auth():
+    assert unauth_client.get("/officer/export").status_code == 401
+    resp = client.get("/officer/export")
+    assert resp.status_code == 200
+    assert resp.json()["format"] == "cpgrams-backup-v1"
+
+
+def test_officer_export_contains_embeddings():
+    row = _file("electricity", summary="Power outage", pincode=None, age_days=1)
+    data = client.get("/officer/export").json()
+    assert data["count"] == 1
+    item = data["complaints"][0]
+    assert item["complaint_id"] == row.complaint_id
+    assert isinstance(item["embedding"], list)
+    assert len(item["embedding"]) == 384
+    assert item["created_at"]
+
+
 def test_departments_endpoint():
     _file("electricity", summary="Power outage", pincode=None, age_days=1)
     _file("banking", summary="Card fraud", pincode=None, age_days=1)

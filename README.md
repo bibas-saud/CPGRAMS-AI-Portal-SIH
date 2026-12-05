@@ -91,7 +91,7 @@ backend/
     providers/        # LLMProvider/STTProvider ABCs + Groq adapters + factory
     services/         # filing, summarizer, duplicate detector, priority engine, embeddings
     routers/          # /chat/*, /complaints/{id}, /officer/*
-    scripts/seed_demo.py
+    scripts/seed_demo.py, backup.py   # demo data + JSON export/restore
   alembic/            # migrations (complaints table + pgvector)
   pglite/             # optional local Postgres + pgvector over the wire protocol
   requirements.txt    # full local install (includes sentence-transformers)
@@ -231,6 +231,7 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
 | `/officer/complaints` | GET | dashboard list, live-priority desc, `?department=` filter |
 | `/officer/departments` | GET | distinct departments for the filter |
 | `/officer/stats` | GET | totals by status, high-priority count, linked reports |
+| `/officer/export` | GET | full JSON backup (all rows + embeddings) |
 | `/officer/complaints/{id}` | GET | detail: transcript, labeled fields, summary, links |
 | `/officer/complaints/{id}/linked` | GET | linked complaint briefs |
 | `/officer/complaints/{id}/status` | PATCH | `filed → in_progress → resolved` only |
@@ -303,6 +304,8 @@ Production smoke checks (run against the live Render URLs):
   voice landing, tracking and officer dashboard/detail drawer.
 - Officer APIs return `401` without a passcode and `200` with it; the UI login,
   wrong-passcode error, unlock and sign-out flows were exercised.
+- The protected export endpoint produced a full backup, and the CLI restored it
+  idempotently (25 rows before and after).
 
 ## Deploy to Render
 
@@ -336,11 +339,32 @@ The repo includes a [`render.yaml`](render.yaml) Blueprint that creates:
 
 ### Free-tier caveats
 
-- The API **spins down after 15 minutes** idle; the first request after that
-  takes about a minute to wake it.
+- The API **spins down after 15 minutes** idle; a GitHub Actions keepalive pings
+  `/health` every 10 minutes, and the frontend also warms it on load.
 - A free Render Postgres **expires 30 days** after creation (upgrade to keep it).
+  Use the backup flow below so no data is lost.
 - In-memory chat sessions are lost when the API restarts; filed complaints are
   durable in Postgres.
+
+### Backups and the 30-day free database
+
+The officer dashboard has a protected **Export JSON** button. It downloads all
+complaints, including embeddings, in a portable format.
+
+Before the free database expires (or before migrating to Supabase/Neon/paid
+Render Postgres):
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m app.scripts.backup export backups/cpgrams.json
+# after creating the new database and running `alembic upgrade head`:
+.\.venv\Scripts\python -m app.scripts.backup import backups/cpgrams.json
+# or, to wipe the target first:
+.\.venv\Scripts\python -m app.scripts.backup import backups/cpgrams.json --replace
+```
+
+`GET /officer/export` exposes the same payload behind the officer passcode.
+Importing uses upserts, so running it twice is safe.
 
 ### Manual Render setup
 
@@ -374,6 +398,8 @@ API service. The officer dashboard will refuse to open until the passcode is set
    use `EMBEDDING_BACKEND=auto` with sentence-transformers for better semantic
    matching.
 7. **Status transitions are forward-only**; there is no reopen/withdraw flow.
+8. **Free Render Postgres expires after 30 days** — export a JSON backup from
+   the dashboard and restore it into a new database, or move to a paid plan.
 
 ## Security
 

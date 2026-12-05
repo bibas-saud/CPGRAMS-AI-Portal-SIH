@@ -5,6 +5,7 @@ import {
   officerAuth,
   officerDepartments,
   officerDetail,
+  officerExport,
   officerList,
   officerStats,
   rejectLink,
@@ -93,6 +94,8 @@ export default function OfficerDashboard() {
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [authConfigMissing, setAuthConfigMissing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   function handleAuthFailure(requestError) {
     const status = requestError?.response?.status;
@@ -159,6 +162,32 @@ export default function OfficerDashboard() {
       }
     } finally {
       setAuthBusy(false);
+    }
+  }
+
+  async function exportBackup() {
+    if (exporting) return;
+    setExporting(true);
+    setExportError("");
+    try {
+      const payload = await officerExport();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `cpgrams-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (requestError) {
+      if (!handleAuthFailure(requestError)) {
+        setExportError(strings.officer.export_error.en);
+      }
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -350,7 +379,7 @@ export default function OfficerDashboard() {
             </div>
             <p className="mt-1 text-xs text-slate-500">{strings.officer.subtitle.en}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {lastUpdated && (
               <span className="hidden text-[11px] text-slate-400 sm:inline">
                 {strings.officer.updated.en} {lastUpdated.toLocaleTimeString()}
@@ -365,6 +394,20 @@ export default function OfficerDashboard() {
               {strings.common.refresh.en}
             </button>
             <button
+              onClick={exportBackup}
+              disabled={exporting}
+              title={strings.officer.export_hint.en}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Icon
+                name={exporting ? "refresh" : "download"}
+                className={`h-3.5 w-3.5 ${exporting ? "animate-spin" : ""}`}
+              />
+              <span className="hidden sm:inline">
+                {exporting ? strings.officer.exporting.en : strings.officer.export.en}
+              </span>
+            </button>
+            <button
               onClick={signOut}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
             >
@@ -373,6 +416,13 @@ export default function OfficerDashboard() {
             </button>
           </div>
         </div>
+
+        {exportError && (
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
+            <Icon name="alert" className="h-4 w-4" />
+            {exportError}
+          </div>
+        )}
 
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {statCards.map((card) => {
