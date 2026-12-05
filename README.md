@@ -258,9 +258,21 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
 
 ## Testing
 
+Fast unit/API suite (no database or live provider):
+
 ```powershell
 cd backend
-.\.venv\Scripts\python -m pytest tests -v --ignore=tests/test_chat_live.py --ignore=tests/test_filing_live.py --ignore=tests/test_providers_live.py
+.\.venv\Scripts\python -m pytest tests/test_orchestrator.py tests/test_chat_router.py `
+  tests/test_priority_engine.py tests/test_duplicate_detector_unit.py tests/test_knowledge.py -q
+```
+
+Database integration suite (best against Supabase/a real Postgres; if you use
+the bundled PGlite shim, stop the dev API first to avoid concurrent test
+connections):
+
+```powershell
+.\.venv\Scripts\python -m pytest tests/test_filing.py tests/test_link_review.py `
+  tests/test_officer_api.py tests/test_complaints_router.py tests/test_seed.py -q
 ```
 
 Live-provider suites (`test_providers_live.py`, `test_chat_live.py`,
