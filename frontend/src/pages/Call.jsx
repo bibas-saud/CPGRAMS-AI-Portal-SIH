@@ -344,9 +344,12 @@ export default function Call({ onTrack, onNavigate }) {
                   onClick={() => onNavigate("chat")}
                   className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
                 >
-                  {strings.chat.correct_in_chat[lang]}
+                  {strings.common.open_chat[lang]}
                 </button>
               </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+                {strings.call_correction_hint[lang]}
+              </p>
             </div>
           )}
 

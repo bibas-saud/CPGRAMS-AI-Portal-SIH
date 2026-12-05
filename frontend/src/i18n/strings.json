@@ -75,6 +75,10 @@
     "en": "That clip was too short. Hold the mic, speak, then release.",
     "hi": "यह क्लिप बहुत छोटी थी। माइक दबाकर रखें, बोलें, फिर छोड़ें।"
   },
+  "call_correction_hint": {
+    "en": "You can say a correction aloud, or open text chat to start a new typed session.",
+    "hi": "आप सुधार बोलकर बता सकते हैं, या नया टेक्स्ट सेशन शुरू करने के लिए टेक्स्ट चैट खोलें।"
+  },
   "call_connected": {
     "en": "Connected — CPGRAMS helpline",
     "hi": "कनेक्टेड — सीपीग्राम्स हेल्पलाइन"
@@ -100,6 +104,8 @@
     "open_track": { "en": "Track a complaint", "hi": "शिकायत की स्थिति देखें" },
     "open_dashboard": { "en": "Officer dashboard", "hi": "अधिकारी डैशबोर्ड" },
     "online": { "en": "AI ready", "hi": "एआई तैयार" },
+    "waking": { "en": "Waking up…", "hi": "सेवा शुरू हो रही है…" },
+    "offline": { "en": "AI offline", "hi": "एआई ऑफ़लाइन" },
     "service_waking": { "en": "Connecting to the service…", "hi": "सेवा से जुड़ रहे हैं…" },
     "cold_start_note": {
       "en": "The demo server sleeps when idle. Waking it up can take up to a minute.",
@@ -230,6 +236,7 @@
       "en": "This chat session expired because the server restarted. Start a new complaint to continue.",
       "hi": "सर्वर रीस्टार्ट होने के कारण यह चैट सेशन समाप्त हो गया। जारी रखने के लिए नई शिकायत शुरू करें।"
     },
+    "session_expired_short": { "en": "Session expired", "hi": "सेशन समाप्त" },
     "connect": { "en": "Connecting to your grievance assistant", "hi": "आपके शिकायत सहायक से जुड़ रहे हैं" }
   },
   "track": {

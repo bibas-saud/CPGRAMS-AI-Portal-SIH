@@ -8,8 +8,10 @@ const client = axios.create({ baseURL: API_BASE, timeout: 90000 });
 export async function warmUp() {
   try {
     await client.get("/health", { timeout: 60000 });
+    return true;
   } catch {
     // A failed warm-up should never affect the UI.
+    return false;
   }
 }
 

@@ -17,9 +17,16 @@ const TABS = [
 export default function App() {
   const [page, setPage] = useState("chat");
   const [trackId, setTrackId] = useState("");
+  const [apiStatus, setApiStatus] = useState("checking");
 
   useEffect(() => {
-    warmUp();
+    let alive = true;
+    warmUp().then((ok) => {
+      if (alive) setApiStatus(ok ? "ready" : "offline");
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -66,9 +73,29 @@ export default function App() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2 md:ml-4">
-            <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:inline-flex">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              {strings.common.online.en}
+            <span
+              className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 sm:inline-flex ${
+                apiStatus === "ready"
+                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                  : apiStatus === "checking"
+                    ? "bg-amber-50 text-amber-700 ring-amber-200"
+                    : "bg-rose-50 text-rose-700 ring-rose-200"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 animate-pulse rounded-full ${
+                  apiStatus === "ready"
+                    ? "bg-emerald-500"
+                    : apiStatus === "checking"
+                      ? "bg-amber-500"
+                      : "bg-rose-500"
+                }`}
+              />
+              {apiStatus === "ready"
+                ? strings.common.online.en
+                : apiStatus === "checking"
+                  ? strings.common.waking.en
+                  : strings.common.offline.en}
             </span>
           </div>
         </div>

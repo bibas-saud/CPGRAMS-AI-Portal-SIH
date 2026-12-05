@@ -238,6 +238,7 @@ export default function Chat({ onTrack, onNavigate }) {
 
   const currentStep = STAGE_INDEX[stage] ?? 0;
   const done = stage === "DONE";
+  const expired = !session && !done;
 
   return (
     <div className="flex h-full flex-col bg-slate-50">
@@ -254,13 +255,15 @@ export default function Chat({ onTrack, onNavigate }) {
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              {done
-                ? strings.stage.filed[lang]
-                : stage === "CONFIRMING"
-                  ? strings.chat.awaiting_confirm[lang]
-                  : busy
-                    ? strings.chat.thinking[lang]
-                    : strings.chat.listening[lang]}
+              {expired
+                ? strings.chat.session_expired_short[lang]
+                : done
+                  ? strings.stage.filed[lang]
+                  : stage === "CONFIRMING"
+                    ? strings.chat.awaiting_confirm[lang]
+                    : busy
+                      ? strings.chat.thinking[lang]
+                      : strings.chat.listening[lang]}
             </div>
           </div>
           <button
