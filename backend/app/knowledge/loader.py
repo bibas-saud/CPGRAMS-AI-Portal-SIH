@@ -76,6 +76,66 @@ def get_string(key: str, language: str) -> str:
     return strings()[key][language]
 
 
+FIELD_LABELS: dict[str, dict[str, str]] = {
+    "location": {"en": "Location", "hi": "स्थान"},
+    "consumer_id": {"en": "Consumer number", "hi": "उपभोक्ता संख्या"},
+    "duration": {"en": "Duration", "hi": "अवधि"},
+    "prior_complaint": {"en": "Previous complaint", "hi": "पिछली शिकायत"},
+    "ppo_number": {"en": "PPO number", "hi": "पीपीओ नंबर"},
+    "department": {"en": "Department", "hi": "विभाग"},
+    "issue_since": {"en": "Issue since", "hi": "समस्या कब से"},
+    "bank_details": {"en": "Bank details", "hi": "बैंक विवरण"},
+    "bank_name": {"en": "Bank", "hi": "बैंक"},
+    "branch_or_city": {"en": "Branch / city", "hi": "शाखा / शहर"},
+    "when_occurred": {"en": "When it happened", "hi": "कब हुआ"},
+    "amount_involved": {"en": "Amount involved", "hi": "राशि"},
+    "reference_number": {"en": "Reference number", "hi": "संदर्भ संख्या"},
+    "pan_number": {"en": "PAN number", "hi": "पैन नंबर"},
+    "assessment_year": {"en": "Assessment year", "hi": "मूल्यांकन वर्ष"},
+    "notice_reference": {"en": "Notice reference", "hi": "नोटिस संदर्भ"},
+    "train_and_date": {"en": "Train & date", "hi": "ट्रेन और तारीख"},
+    "pnr_number": {"en": "PNR number", "hi": "पीएनआर नंबर"},
+    "station": {"en": "Station", "hi": "स्टेशन"},
+    "date_time": {"en": "Date & time", "hi": "तारीख और समय"},
+    "fir_attempted": {"en": "Police station visit", "hi": "पुलिस थाने की कोशिश"},
+    "ward_or_zone": {"en": "Ward / zone", "hi": "वार्ड / ज़ोन"},
+    "shop_or_area": {"en": "Ration shop / area", "hi": "राशन दुकान / क्षेत्र"},
+    "ration_card_number": {"en": "Ration card number", "hi": "राशन कार्ड नंबर"},
+    "employer": {"en": "Employer", "hi": "नियोक्ता"},
+    "workplace_location": {"en": "Workplace location", "hi": "कार्यस्थल"},
+    "file_number": {"en": "File number", "hi": "फ़ाइल नंबर"},
+    "passport_office": {"en": "Passport office", "hi": "पासपोर्ट कार्यालय"},
+    "applied_on": {"en": "Applied on", "hi": "आवेदन तिथि"},
+}
+
+
+def category_name(category_id: str | None, language: str = "en") -> str:
+    cat = category_by_id(category_id) if category_id else None
+    if not cat:
+        return (category_id or "Unknown").replace("_", " ").title()
+    return cat.get(f"name_{language}") or cat["name_en"]
+
+
+def subcategory_name(
+    category_id: str | None, subcategory_id: str | None, language: str = "en"
+) -> str | None:
+    if not category_id or not subcategory_id:
+        return None
+    cat = category_by_id(category_id)
+    if cat:
+        for sub in cat["subcategories"]:
+            if sub["id"] == subcategory_id:
+                return sub.get(language) or sub["en"]
+    return subcategory_id.replace("_", " ").title()
+
+
+def field_label(key: str, language: str = "en") -> str:
+    labels = FIELD_LABELS.get(key)
+    if labels:
+        return labels.get(language) or labels["en"]
+    return key.replace("_", " ").strip().title()
+
+
 class KnowledgeValidationError(Exception):
     pass
 

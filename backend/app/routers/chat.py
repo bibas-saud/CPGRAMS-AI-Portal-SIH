@@ -1,7 +1,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Form, HTTPException, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.agent import sessions
 from app.agent.orchestrator import get_orchestrator
@@ -18,15 +18,37 @@ class SessionResponse(BaseModel):
     stage: str
 
 
+class ConfirmationField(BaseModel):
+    key: str
+    label: str
+    value: str
+
+
+class ConfirmationPayload(BaseModel):
+    category_id: str
+    category_name: str
+    subcategory_id: str | None = None
+    subcategory_name: str | None = None
+    fields: list[ConfirmationField] = Field(default_factory=list)
+
+
+class FiledComplaint(BaseModel):
+    complaint_id: str
+    department: str
+    sla_days: int
+
+
 class MessageRequest(BaseModel):
     session_id: str
-    text: str
+    text: str = Field(min_length=1, max_length=4000)
 
 
 class MessageResponse(BaseModel):
     reply: str
     stage: str
     category_chips: list[dict] | None = None
+    confirmation: ConfirmationPayload | None = None
+    filed_complaint: FiledComplaint | None = None
 
 
 class AudioResponse(MessageResponse):

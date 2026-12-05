@@ -57,6 +57,7 @@ def test_list_sorted_by_live_priority_desc():
     assert priorities == sorted(priorities, reverse=True)
 
     row_a = next(i for i in items if i["complaint_id"] == a.complaint_id)
+    assert row_a["category_name"] == "Electricity Supply"
     # base 6.0 + capped time decay 15.0 + duplicate boost 4.0
     assert row_a["live_priority"] == pytest.approx(25.0)
     assert row_a["days_waiting"] == 30
@@ -84,6 +85,8 @@ def test_detail_returns_transcript_fields_and_links():
     data = resp.json()
     assert data["transcript"][0]["content"] == "sample complaint text"
     assert data["collected_fields"]["location"] == "MG Road"
+    assert data["category_name"] == "Electricity Supply"
+    assert data["field_labels"]["location"] == "Location"
     assert data["english_summary"] == "Power outage, MG Road Sector 4"
     assert data["linked_complaint_ids"] == [b.complaint_id]
     assert data["primary_complaint_id"] is None
@@ -127,3 +130,24 @@ def test_status_patch_unknown_id_404():
 
 def test_detail_unknown_id_404():
     assert client.get("/officer/complaints/CRG-2026-00000").status_code == 404
+
+
+def test_departments_endpoint():
+    _file("electricity", summary="Power outage", pincode=None, age_days=1)
+    _file("banking", summary="Card fraud", pincode=None, age_days=1)
+    departments = client.get("/officer/departments").json()
+    assert "State Electricity Distribution Board" in departments
+    assert "Department of Financial Services" in departments
+    assert departments == sorted(departments)
+
+
+def test_stats_endpoint():
+    a = _file("electricity", summary="Power outage", pincode=None, age_days=31)
+    _file("banking", summary="Card fraud", pincode=None, age_days=0)
+    stats = client.get("/officer/stats").json()
+    assert stats["total"] == 2
+    assert stats["filed"] == 2
+    assert stats["in_progress"] == 0
+    assert stats["resolved"] == 0
+    assert stats["high_priority"] >= 1
+    assert a.complaint_id

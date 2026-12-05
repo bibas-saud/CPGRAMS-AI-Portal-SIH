@@ -55,6 +55,10 @@ def test_message_full_mocked_flow():
     r1 = client.post("/chat/message", json={"session_id": s["session_id"], "text": "Police misbehavior near MG Road on 12 Aug around 3pm"}).json()
     assert r1["stage"] == "CONFIRMING"
     assert "Police & Law and Order" in r1["reply"]
+    assert r1["confirmation"]["category_name"] == "Police & Law and Order"
+    labels = {field["key"]: field["label"] for field in r1["confirmation"]["fields"]}
+    assert labels["location"] == "Location"
+    assert labels["date_time"] == "Date & time"
 
 
 def test_category_chips_endpoint_locks_without_llm():

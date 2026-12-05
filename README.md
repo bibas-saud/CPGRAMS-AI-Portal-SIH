@@ -17,8 +17,9 @@ Deployed on Render from this repo (Blueprint: `render.yaml`):
 - **API:** https://cpgrams-ai-api-bibas.onrender.com
 - **Health:** https://cpgrams-ai-api-bibas.onrender.com/health
 
-> The API is on Render's free plan, so it spins down after 15 minutes of
-> inactivity. The first request after that can take about a minute to wake up.
+> The API is on Render's free plan. A GitHub Actions keep-alive workflow
+> (`.github/workflows/keepalive.yml`) pings `/health` every 10 minutes so it
+> usually stays warm; if it does sleep, the first request wakes it in ~1 minute.
 
 ## Features
 
@@ -26,9 +27,12 @@ Deployed on Render from this repo (Blueprint: `render.yaml`):
   Hinglish but replies only in the selected language.
 - **Structured conversation** — category/subcategory detection, per-category
   follow-up questions, deterministic category chips when classification is
-  ambiguous, and a read-back confirmation before filing.
+  ambiguous, and a localized read-back confirmation card before filing.
 - **Voice mode** — browser `MediaRecorder` → Whisper STT → the exact same
-  orchestrator used by text chat; replies are spoken with browser TTS.
+  orchestrator used by text chat; replies are spoken with browser TTS. Very
+  short clips are caught client-side instead of surfacing a server error.
+- **Complaint tracking** — a Track tab looks up any `CRG-…` ID and shows status,
+  department, SLA, due date, days waiting and a three-step timeline.
 - **Smart routing** — every category maps to a department and an SLA.
 - **Duplicate/related detection** — English-normalized summaries are embedded
   and searched with a category + area metadata filter; related complaints are
@@ -36,9 +40,13 @@ Deployed on Render from this repo (Blueprint: `render.yaml`):
 - **Live priority engine** — `base_priority` is frozen at filing;
   `live_priority = base + time waiting (capped) + linked duplicates (capped)`,
   recomputed on every dashboard read.
-- **Officer dashboard** — priority-sorted table, department filter, full
-  transcript, collected fields, AI summary, linked complaints, and forward-only
+- **Officer dashboard** — priority-sorted queue with live stats, search,
+  department/status filters, a responsive card view on mobile, full transcript,
+  labeled collected fields, AI summary, linked complaints, and forward-only
   status updates (`filed → in_progress → resolved`).
+- **Production-minded UX** — warm/cold-start loading states, friendly retries,
+  human-readable stage progress, structured success cards with copy + track
+  actions, and a mobile bottom navigation bar.
 
 ## Architecture
 
@@ -48,7 +56,8 @@ Deployed on Render from this repo (Blueprint: `render.yaml`):
 │                     │        │                                      │
 │  Chat UI  ──────────┼───────▶│ /chat/session  /chat/message         │
 │  Call UI (mic)  ────┼───────▶│ /chat/audio → STT → same orchestrator│
-│  Officer Dashboard ◀┼────────│ /officer/complaints                  │
+│  Track complaint  ◀─┼────────│ /complaints/{id}                     │
+│  Officer Dashboard ◀┼────────│ /officer/complaints  /officer/stats  │
 └─────────────────────┘        │                                      │
                                │  Conversation agent (state machine)  │
                                │  Priority engine + duplicate finder  │
@@ -91,8 +100,10 @@ backend/
 frontend/
   src/
     api/client.js
+    components/ui.jsx # shared icons, logo, badges, progress, states
     i18n/strings.json # bilingual static strings (never round-tripped through the LLM)
-    pages/            # Chat.jsx · Call.jsx · OfficerDashboard.jsx
+    pages/            # Chat.jsx · Call.jsx · Track.jsx · OfficerDashboard.jsx
+.github/workflows/keepalive.yml  # keeps the free Render API warm
 render.yaml           # Render Blueprint (Postgres + API + static site)
 ```
 
@@ -207,12 +218,14 @@ and start Vite with `npm run dev -- --port 5174 --strictPort`.
 |---|---|---|
 | `/health` | GET | liveness |
 | `/chat/session` | POST | `{language}` → in-memory session `{session_id, stage}` |
-| `/chat/message` | POST | `{session_id, text}` → `{reply, stage, category_chips?}` |
+| `/chat/message` | POST | `{session_id, text}` → `{reply, stage, category_chips?, confirmation?, filed_complaint?}` |
 | `/chat/category` | POST | deterministic chip lock (no LLM) |
-| `/chat/audio` | POST | multipart `file` + `session_id` → STT → `{reply, stage, user_text}` |
-| `/complaints/{id}` | GET | citizen status lookup |
+| `/chat/audio` | POST | multipart `file` + `session_id` → STT → `{reply, stage, user_text, confirmation?, filed_complaint?}` |
+| `/complaints/{id}` | GET | citizen status: category names, status, SLA, due date, days waiting, timeline |
 | `/officer/complaints` | GET | dashboard list, live-priority desc, `?department=` filter |
-| `/officer/complaints/{id}` | GET | detail: transcript, fields, summary, links |
+| `/officer/departments` | GET | distinct departments for the filter |
+| `/officer/stats` | GET | totals by status, high-priority count, linked reports |
+| `/officer/complaints/{id}` | GET | detail: transcript, labeled fields, summary, links |
 | `/officer/complaints/{id}/linked` | GET | linked complaint briefs |
 | `/officer/complaints/{id}/status` | PATCH | `filed → in_progress → resolved` only |
 | `/officer/complaints/{id}/link/confirm` | POST | accept a duplicate suggestion |

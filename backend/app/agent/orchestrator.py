@@ -30,8 +30,41 @@ def _confirm_summary(session: SessionState) -> str:
             if s["id"] == session.subcategory:
                 sub_name = s["en"] if session.language == "en" else s["hi"]
         sub_name = f"\nSub-category: {sub_name}" if session.language == "en" else f"\nउप-श्रेणी: {sub_name}"
-    fields = "; ".join(f"{k}: {v}" for k, v in session.collected_fields.items()) or "(none)"
+    fields = "; ".join(
+        f"{loader.field_label(k, session.language)}: {v}"
+        for k, v in session.collected_fields.items()
+    ) or ("(none)" if session.language == "en" else "(कोई नहीं)")
     return t("confirm_summary", session.language, category=cat["name_en"] if session.language == "en" else cat["name_hi"], subcategory=sub_name, fields=fields)
+
+
+def _confirmation_payload(session: SessionState) -> dict:
+    """Structured confirmation data for the chat UI (localized labels)."""
+    return {
+        "category_id": session.category,
+        "category_name": loader.category_name(session.category, session.language),
+        "subcategory_id": session.subcategory,
+        "subcategory_name": loader.subcategory_name(
+            session.category, session.subcategory, session.language
+        ),
+        "fields": [
+            {
+                "key": key,
+                "label": loader.field_label(key, session.language),
+                "value": value,
+            }
+            for key, value in session.collected_fields.items()
+        ],
+    }
+
+
+def _filed_payload(session: SessionState) -> dict | None:
+    if not session.filed_complaint_id:
+        return None
+    return {
+        "complaint_id": session.filed_complaint_id,
+        "department": session.filed_department or "",
+        "sla_days": session.filed_sla_days or 0,
+    }
 
 
 class ConversationOrchestrator:
@@ -51,9 +84,20 @@ class ConversationOrchestrator:
 
     def handle_message(self, session: SessionState, text: str) -> dict:
         text = (text or "").strip()
+        if not text:
+            return {
+                "reply": t("ask_more", session.language),
+                "stage": session.stage,
+                "category_chips": None,
+            }
         if session.stage == "DONE":
             reply = t("session_done", session.language)
-            return {"reply": reply, "stage": session.stage, "category_chips": None}
+            return {
+                "reply": reply,
+                "stage": session.stage,
+                "category_chips": None,
+                "filed_complaint": _filed_payload(session),
+            }
         if session.stage == "AWAITING_FIRST_MESSAGE":
             session.stage = "IDENTIFYING_CATEGORY"
 
@@ -70,6 +114,11 @@ class ConversationOrchestrator:
         except ProviderUnavailable:
             reply = loader.get_string("network_error", session.language)
             result = {"reply": reply, "stage": session.stage, "category_chips": None}
+
+        if session.stage == "CONFIRMING":
+            result["confirmation"] = _confirmation_payload(session)
+        elif session.stage == "DONE":
+            result["filed_complaint"] = _filed_payload(session)
 
         session.transcript.append({"role": "assistant", "content": result["reply"]})
         return result
@@ -161,7 +210,10 @@ class ConversationOrchestrator:
             reply = _confirm_summary(session)
         else:
             reply = _first_missing_question(session)
-        return {"reply": reply, "stage": session.stage, "category_chips": None}
+        result = {"reply": reply, "stage": session.stage, "category_chips": None}
+        if session.stage == "CONFIRMING":
+            result["confirmation"] = _confirmation_payload(session)
+        return result
 
     # ----- Stage 2: GATHERING_FIELDS -------------------------------------
 
@@ -218,10 +270,17 @@ class ConversationOrchestrator:
             filed = (self._filing_fn or complaint_service.file_complaint)(session)
             session.stage = "DONE"
             session.filed_complaint_id = filed.complaint_id
+            session.filed_department = filed.department
+            session.filed_sla_days = filed.sla_days
             reply = loader.get_string("confirmed", session.language).format(
                 id=filed.complaint_id, dept=filed.department, sla=filed.sla_days
             )
-            return {"reply": reply, "stage": session.stage, "category_chips": None}
+            return {
+                "reply": reply,
+                "stage": session.stage,
+                "category_chips": None,
+                "filed_complaint": _filed_payload(session),
+            }
 
         if action == "correct":
             field_key = (args.get("field_key") or "").strip()

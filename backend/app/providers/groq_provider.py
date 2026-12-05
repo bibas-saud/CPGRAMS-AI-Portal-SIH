@@ -13,6 +13,7 @@ RETRYABLE_ERRORS = (
     openai.APIConnectionError,
     openai.RateLimitError,
     openai.InternalServerError,
+    openai.BadRequestError,  # e.g. too-short audio; retry once then degrade cleanly
     ValueError,  # malformed tool-call JSON -> worth one retry
 )
 

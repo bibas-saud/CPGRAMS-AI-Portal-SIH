@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.knowledge import loader
 from app.models import Complaint
 from app.services.priority_engine import compute_live_priority
 
@@ -18,7 +19,9 @@ STATUS_ORDER = {"filed": 0, "in_progress": 1, "resolved": 2}
 class OfficerListItem(BaseModel):
     complaint_id: str
     category_id: str
+    category_name: str
     subcategory_id: str | None
+    subcategory_name: str | None
     department: str
     pincode_or_area: str | None
     language: str
@@ -36,12 +39,15 @@ class OfficerListItem(BaseModel):
 class OfficerComplaintDetail(BaseModel):
     complaint_id: str
     category_id: str
+    category_name: str
     subcategory_id: str | None
+    subcategory_name: str | None
     department: str
     sla_days: int
     language: str
     transcript: list[dict]
     collected_fields: dict
+    field_labels: dict[str, str]
     english_summary: str
     pincode_or_area: str | None
     status: str
@@ -72,6 +78,37 @@ class StatusUpdateResponse(BaseModel):
     status: str
 
 
+class OfficerStats(BaseModel):
+    total: int
+    filed: int
+    in_progress: int
+    resolved: int
+    high_priority: int
+    linked: int
+
+
+@router.get("/departments", response_model=list[str])
+def list_departments(db: Session = Depends(get_db)):
+    rows = db.query(Complaint.department).distinct().order_by(Complaint.department).all()
+    return [row[0] for row in rows if row[0]]
+
+
+@router.get("/stats", response_model=OfficerStats)
+def dashboard_stats(db: Session = Depends(get_db)):
+    rows = db.query(Complaint).all()
+    now = datetime.now(timezone.utc)
+    return {
+        "total": len(rows),
+        "filed": sum(1 for row in rows if row.status == "filed"),
+        "in_progress": sum(1 for row in rows if row.status == "in_progress"),
+        "resolved": sum(1 for row in rows if row.status == "resolved"),
+        "high_priority": sum(
+            1 for row in rows if compute_live_priority(row, now=now) >= 20
+        ),
+        "linked": sum(row.linked_count for row in rows),
+    }
+
+
 def _days_waiting(created_at, now: datetime) -> int:
     if created_at.tzinfo is None:
         created_at = created_at.replace(tzinfo=timezone.utc)
@@ -97,7 +134,9 @@ def list_complaints(
         {
             "complaint_id": row.complaint_id,
             "category_id": row.category_id,
+            "category_name": loader.category_name(row.category_id),
             "subcategory_id": row.subcategory_id,
+            "subcategory_name": loader.subcategory_name(row.category_id, row.subcategory_id),
             "department": row.department,
             "pincode_or_area": row.pincode_or_area,
             "language": row.language,
@@ -125,12 +164,17 @@ def complaint_detail(complaint_id: str, db: Session = Depends(get_db)):
     return {
         "complaint_id": row.complaint_id,
         "category_id": row.category_id,
+        "category_name": loader.category_name(row.category_id),
         "subcategory_id": row.subcategory_id,
+        "subcategory_name": loader.subcategory_name(row.category_id, row.subcategory_id),
         "department": row.department,
         "sla_days": row.sla_days,
         "language": row.language,
         "transcript": row.transcript,
         "collected_fields": row.collected_fields,
+        "field_labels": {
+            key: loader.field_label(key) for key in (row.collected_fields or {})
+        },
         "english_summary": row.english_summary,
         "pincode_or_area": row.pincode_or_area,
         "status": row.status,

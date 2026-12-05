@@ -28,3 +28,5 @@ class SessionState(BaseModel):
     awaiting_chip_selection: bool = False
     gathering_rounds: int = 0
     filed_complaint_id: str | None = None
+    filed_department: str | None = None
+    filed_sla_days: int | None = None

@@ -44,6 +44,13 @@ def test_get_complaint_status(filed_complaint):
     assert data["sla_days"] == 10
     assert data["status"] == "filed"
     assert data["created_at"]
+    assert data["category_name"] == "Municipal Services"
+    assert data["status_label"] == "Filed"
+    assert data["expected_resolution_date"]
+    assert data["days_waiting"] == 0
+    assert len(data["timeline"]) == 3
+    assert data["timeline"][0]["current"] is True
+    assert data["timeline"][0]["complete"] is True
 
 
 def test_get_unknown_complaint_404():
